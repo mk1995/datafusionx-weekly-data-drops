@@ -147,40 +147,44 @@ def build_deterministic_assets(topic: dict, stats: dict, sample_cols: List[str],
     target_q = topic["target_query"]
     tags_yaml = ", ".join(topic["devto_tags"][:4])
 
-    # Build factual bullet points directly from real computed metrics
+    # Build factual bullet points directly from real computed metrics (omit noisy 0.0% absent fields)
     metric_lines = [f"- Records analyzed: {n}"]
-    if "with_phone" in stats:
-        metric_lines.append(f"- Phone numbers found: {stats['with_phone']} of {n} ({stats['with_phone_pct']}%)")
-    if "with_email" in stats:
+    if stats.get("with_phone", 0) > 0:
+        metric_lines.append(f"- Direct phone numbers found: {stats['with_phone']} of {n} ({stats['with_phone_pct']}%)")
+    if stats.get("with_email", 0) > 0:
         metric_lines.append(f"- Public business emails found: {stats['with_email']} of {n} ({stats['with_email_pct']}%)")
-    if "with_website" in stats:
+    if stats.get("with_website", 0) > 0:
         metric_lines.append(f"- Websites listed: {stats['with_website']} of {n} ({stats['with_website_pct']}%)")
     if "median_response_minutes" in stats:
         metric_lines.append(
             f"- Median quote response time: {stats['median_response_minutes']} minutes "
             f"({stats['slow_30m_plus_count']} of {stats['response_time_measured']} measured took 30+ minutes, or {stats['slow_30m_plus_pct']}%)"
         )
-    if "missing_live_chat_count" in stats:
+    if stats.get("missing_live_chat_count", 0) > 0:
         metric_lines.append(
             f"- Websites without a live-chat widget: {stats['missing_live_chat_count']} ({stats['missing_live_chat_pct']}%)"
         )
-    if "missing_online_booking_count" in stats:
+    if stats.get("missing_online_booking_count", 0) > 0:
         metric_lines.append(
             f"- Websites without online booking: {stats['missing_online_booking_count']} ({stats['missing_online_booking_pct']}%)"
         )
-    if "paid_ads_count" in stats:
+    if stats.get("paid_ads_count", 0) > 0:
         metric_lines.append(f"- Active paid ad placements: {stats['paid_ads_count']} ({stats['paid_ads_pct']}%)")
-    if "google_verified_count" in stats:
+    if stats.get("google_verified_count", 0) > 0:
         metric_lines.append(f"- Google Verified / Guaranteed badge: {stats['google_verified_count']} ({stats['google_verified_pct']}%)")
-    if "top_pros_count" in stats:
+    if stats.get("top_pros_count", 0) > 0:
         metric_lines.append(f"- Top Pro badge holders: {stats['top_pros_count']} ({stats['top_pros_pct']}%)")
     if "median_hires" in stats:
         metric_lines.append(
             f"- Median verified hires: {stats['median_hires']:,} (highest in sample: {stats['max_hires']:,})"
         )
-    if "running_ads_count" in stats:
+    if stats.get("running_ads_count", 0) > 0:
         metric_lines.append(
             f"- Domains running active ad pixels: {stats['running_ads_count']} ({stats['running_ads_pct']}%)"
+        )
+    if stats.get("safe_to_send_count", 0) > 0:
+        metric_lines.append(
+            f"- Safe-to-send verified emails: {stats['safe_to_send_count']} ({stats['safe_to_send_pct']}%)"
         )
     if "median_price" in stats:
         metric_lines.append(
@@ -197,6 +201,9 @@ def build_deterministic_assets(topic: dict, stats: dict, sample_cols: List[str],
     if "top_crm_tools" in stats:
         crm_str = ", ".join(f"{k} ({v})" for k, v in stats["top_crm_tools"])
         metric_lines.append(f"- Detected CRM and site tools: {crm_str}")
+    if "top_cities" in stats:
+        city_str = ", ".join(f"{k} ({v})" for k, v in stats["top_cities"][:4])
+        metric_lines.append(f"- Top cities in sample: {city_str}")
 
     metrics_md = "\n".join(metric_lines)
     linkedin_bullets = "\n".join(metric_lines[1:6] if len(metric_lines) > 1 else metric_lines)
@@ -204,37 +211,58 @@ def build_deterministic_assets(topic: dict, stats: dict, sample_cols: List[str],
     run_input_pretty = pprint.pformat(topic["run_input"], indent=4, width=72, sort_dicts=False)
     cols_inline = ", ".join(f"`{c}`" for c in sample_cols[:10])
 
-    headline_stat = (
-        f"{stats['slow_30m_plus_pct']}% took 30+ minutes to reply"
-        if "slow_30m_plus_pct" in stats
-        else (
-            f"{stats['with_email_pct']}% exposed a public email"
-            if "with_email_pct" in stats
-            else f"{n} records parsed cleanly"
-        )
+    # Pick strongest genuine non-zero highlight stat (NEVER put 0.0% in a headline!)
+    if stats.get("slow_30m_plus_pct", 0) > 0:
+        headline_stat = f"{stats['slow_30m_plus_pct']}% took 30+ minutes to reply"
+    elif stats.get("missing_live_chat_pct", 0) > 0:
+        headline_stat = f"{stats['missing_live_chat_pct']}% missing live chat"
+    elif stats.get("safe_to_send_pct", 0) > 0:
+        headline_stat = f"{stats['safe_to_send_pct']}% safe to send"
+    elif stats.get("with_email_pct", 0) >= 20:
+        headline_stat = f"{stats['with_email_pct']}% public email recovery"
+    elif stats.get("with_phone_pct", 0) >= 50:
+        headline_stat = f"{stats['with_phone_pct']}% direct phone coverage"
+    elif "median_rating" in stats:
+        headline_stat = f"{stats['median_rating']}-star median rating"
+    else:
+        headline_stat = f"{n} structured records"
+
+    title_tmpl = topic.get("title_template") or "Field benchmark of {n} {niche}: {headline_stat}"
+    article_title = title_tmpl.format(n=n, niche=niche, headline_stat=headline_stat)
+    opening_para = topic.get("opening_paragraph") or (
+        f"Most scraped spreadsheets stop at basic names without showing which listings are actually active. "
+        f"On {today}, we pulled {n} {niche} to check field coverage and real buying signals."
+    )
+    caveat_para = topic.get("caveat") or (
+        "Not every listing publishes every contact field on its public card. Pairing directory exports with "
+        "website enrichment or direct phone follow-up closes most of the gap."
+    )
+    faq_q1 = topic.get("faq_q1") or "What buying signals matter most in this dataset?"
+    faq_a1 = topic.get("faq_a1") or (
+        "Verified badges, response speed, active ad signals, and clean contact coverage separate real prospects from dormant listings."
     )
 
     article = f"""---
-title: "We pulled {n} {niche}: {headline_stat}"
+title: "{article_title}"
 published: false
-description: "Real dataset breakdown of {n} {niche} ({today}), exact JSON fields, Python extraction code, and a 25-row sample CSV."
+description: "Field breakdown of {n} {niche} ({today}): {headline_stat}, exact JSON schema, Python extraction code, and a 25-row sample CSV."
 tags: {tags_yaml}
 canonical_url: {actor_url}
 ---
 
-Most local lead lists stop at business name and phone number. That makes cold outreach hard because you cannot tell who actually spends money on ads or who is dropping inbound leads.
+{opening_para}
 
-On {today}, we ran a fresh extraction of **{n} {niche}** using [{actor_name}]({actor_url}) to see what the raw numbers look like in practice.
+On {today}, we pulled **{n} {niche}** using [{actor_name}]({actor_url}) to check what the raw JSON looks like in practice.
 
-## What the {n}-record dataset showed
+## What the {n}-record sample showed
 
 {metrics_md}
 
-One honest caveat from this pull: not every listing publishes a website or an email on its main page. When an email is missing on the profile card, website contact enrichment recovers part of the gap, while phone-only listings still work for SMS or call-based follow-up.
+One practical caveat from this run: {caveat_para}
 
 ## How to reproduce this pull in Python
 
-Install `apify-client`, set `APIFY_TOKEN`, and run the exact input below against `{actor_id}`.
+Install `apify-client`, set `APIFY_TOKEN`, and run this input against `{actor_id}`.
 
 ```python
 from apify_client import ApifyClient
@@ -244,7 +272,8 @@ run = client.actor("{actor_id}").call(
     run_input={run_input_pretty}
 )
 
-items = list(client.dataset(run["defaultDatasetId"]).iterate_items())
+dataset_id = run["defaultDatasetId"] if isinstance(run, dict) else run.default_dataset_id
+items = list(client.dataset(dataset_id).iterate_items())
 print(f"Pulled {{len(items)}} records")
 ```
 
@@ -252,8 +281,8 @@ The dataset exports directly to JSON, CSV, or Excel with flat columns including 
 
 ## Quick answers ({target_q})
 
-### What buying signals matter most in this dataset?
-Active ad spend, verified badges, response time in minutes, and missing site widgets (live chat or booking) separate businesses with budget and urgency from dormant directory listings.
+### {faq_q1}
+{faq_a1}
 
 ### Can this run inside n8n, Clay, or AI agents via MCP?
 Yes. Call `https://api.apify.com/v2/acts/{actor_id.replace('/', '~')}/run-sync-get-dataset-items` from n8n or Clay, or attach `{actor_id}` directly to Claude or Cursor through the Apify MCP Server:
@@ -268,20 +297,18 @@ Yes. Call `https://api.apify.com/v2/acts/{actor_id.replace('/', '~')}/run-sync-g
 }}
 ```
 
-### Where can I get the CLI script and sample CSV?
-The companion Python CLI is open source at [{gh_repo}]({gh_repo}), and you can run the hosted Actor directly on Apify at [{actor_url}]({actor_url}). If you plan to cold email the extracted addresses, run them through [Bulk Email Verifier](https://apify.com/devil_port369-owner/email-verifier) ($0.95/1K on Gold) first so bounces stay low.
+### Where can I get the sample CSV and Python CLI?
+You can inspect the 25-row sample CSV at [sample_25_rows.csv on GitHub](https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv), grab the open-source Python CLI at [{gh_repo}]({gh_repo}), or run the hosted Actor directly on Apify at [{actor_url}]({actor_url}).
 """
 
     csv_gh_url = f"https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv"
     actor_slug_only = actor_id.split("/")[-1]
     contact_url = f"https://mk1995.github.io/contact/?source=hashnode&actor={actor_slug_only}"
-    seo_title = f"{actor_name}: {n} {niche} Dataset Benchmark"
-    if len(seo_title) > 60:
-        seo_title = f"{actor_name} Benchmark ({n} Real Records)"[:60]
-    seo_desc = f"Real {n}-record dataset benchmark ({headline_stat}), exact JSON columns, Python extraction code, Apify MCP setup, and free 25-row sample CSV."[:156]
+    seo_title = f"{actor_name}: {n} Real Records Benchmark"[:60]
+    seo_desc = f"Real {n}-record breakdown ({headline_stat}), exact JSON columns, Python code, Apify MCP setup, and free 25-row sample CSV."[:156]
     hn_tags = ", ".join(topic["devto_tags"][:4] + (["data-engineering"] if "data-engineering" not in topic["devto_tags"] else []))
-    hn_slug = f"{topic['slug']}-dataset-benchmark-{today}"
-    hn_subtitle = f"Exact field coverage, response-time splits, runnable Python code, and a free 25-row CSV from {n} live records."
+    hn_slug = f"{topic['slug']}-benchmark-{today}"
+    hn_subtitle = f"{headline_stat} — exact JSON columns, runnable Python code, and a free 25-row CSV from {n} live records."
 
     hashnode_md = f"""# Hashnode Ready-to-Paste Package
 
@@ -289,30 +316,30 @@ The companion Python CLI is open source at [{gh_repo}]({gh_repo}), and you can r
 
 ## 1. Hashnode Publish Settings (copy-paste fields)
 
-- **Title:** We pulled {n} {niche}: {headline_stat}
+- **Title:** {article_title}
 - **Subtitle:** {hn_subtitle}
 - **Slug:** `{hn_slug}`
 - **Tags (pick up to 5):** `{hn_tags}`
 - **Canonical URL (Are you republishing?):** `{actor_url}`
 - **SEO Title (max 60 chars):** {seo_title}
 - **SEO Description (max 156 chars):** {seo_desc}
-- **Cover / OG Image (upload file):** `cover_1200x630.png` (or `cover_1200x630.svg` in this same folder; instant HTTPS fallback: `https://manojkarki2020.com.np/og-image.jpg`)
+- **Cover / OG Image (upload file):** `cover_1200x630.png` (sent in Telegram right above this file; HTTPS fallback: `https://manojkarki2020.com.np/og-image.jpg`)
 
 --- PASTE BODY BELOW INTO HASHNODE EDITOR ---
 
-Cold outreach lists usually stop at a business name and phone number. Without extra signals, you cannot separate companies actively paying for leads from dormant directory listings.
+{opening_para}
 
-On {today}, we ran a fresh extraction of **{n} {niche}** with [{actor_name}]({actor_url}) and checked what actually came back in the raw JSON.
+On {today}, we ran **{n} {niche}** through [{actor_name}]({actor_url}) and recorded the exact field coverage below.
 
 ## Dataset findings ({n} records)
 
 {metrics_md}
 
-One practical caveat from this run: not every listing exposes a direct website or public email on the directory card. Enabling website contact enrichment recovers a solid share from subpages, while phone-only listings still work well for SMS or call-first workflows.
+One practical caveat from this run: {caveat_para}
 
 ## Reproducing the pull in Python
 
-Install `apify-client`, export `APIFY_TOKEN`, and run this exact input against `{actor_id}`:
+Install `apify-client`, export `APIFY_TOKEN`, and run this input against `{actor_id}`:
 
 ```python
 from apify_client import ApifyClient
@@ -322,7 +349,8 @@ run = client.actor("{actor_id}").call(
     run_input={run_input_pretty}
 )
 
-items = list(client.dataset(run["defaultDatasetId"]).iterate_items())
+dataset_id = run["defaultDatasetId"] if isinstance(run, dict) else run.default_dataset_id
+items = list(client.dataset(dataset_id).iterate_items())
 print(f"Pulled {{len(items)}} records")
 ```
 
@@ -330,7 +358,7 @@ Every run exports cleanly to JSON, CSV, or Excel with flat fields including {col
 
 ## Connecting to n8n, Clay, or AI agents via MCP
 
-You can call the hosted endpoint directly from n8n or Clay (`https://api.apify.com/v2/acts/{actor_id.replace('/', '~')}/run-sync-get-dataset-items`), or attach `{actor_id}` to Claude Desktop or Cursor through Apify's MCP server:
+Call the hosted endpoint directly from n8n or Clay (`https://api.apify.com/v2/acts/{actor_id.replace('/', '~')}/run-sync-get-dataset-items`), or attach `{actor_id}` to Claude Desktop or Cursor through Apify's MCP server:
 
 ```json
 {{
@@ -344,14 +372,13 @@ You can call the hosted endpoint directly from n8n or Clay (`https://api.apify.c
 
 ## FAQ: {target_q}
 
-### Which signals separate high-intent prospects in this dataset?
-Active ad placements, verified badges, slow quote response times (30+ minutes), and missing site widgets (live chat or online booking) point straight to businesses with active spend and immediate conversion leaks.
+### {faq_q1}
+{faq_a1}
 
 ### Where can I download the 25-row sample CSV and Python CLI?
 - **25-row sample CSV:** [sample_25_rows.csv on GitHub]({csv_gh_url})
 - **Open-source Python CLI:** [{gh_repo}]({gh_repo})
 - **Hosted Apify Actor:** [{actor_name}]({actor_url})
-- **Email list hygiene:** Verify extracted addresses first with [Bulk Email Verifier](https://apify.com/devil_port369-owner/email-verifier) ($0.95/1K on Gold) to keep bounce rates low.
 - **Custom scraper or workflow request:** [Send specs directly]({contact_url})
 """
 
@@ -359,17 +386,14 @@ Active ad placements, verified badges, slow quote response times (30+ minutes), 
 
 ## Part 1: Main post (0 links - AutoMod safe)
 
-**Title:** I pulled {n} {niche} to check response times and contact coverage. Here are the raw numbers.
+**Title:** {article_title}
 
-Ran a fresh pull of {n} {niche} on {today} to test which outreach angles hold up in real data instead of guessing.
+{opening_para}
 
-Here is what actually came back from the {n} records:
+Here is what came back from pulling {n} {niche} on {today}:
 {metrics_md}
 
-A few practical notes if you build lists in this niche:
-1. Do not assume every advertiser has an email on their listing. Checking website subpages recovers a big chunk that directory-only scrapes miss.
-2. Phone-only pros with high review counts and slow reply times are usually better fits for call or SMS follow-up than cold email.
-3. Always run scraped emails through SMTP and catch-all verification before loading a sequencer.
+Practical caveat: {caveat_para}
 
 I exported a clean 25-row sample CSV with columns ({cols_inline}). Drop a comment if you want the CSV link or the open-source Python script I used to pull it.
 
@@ -382,7 +406,7 @@ Here is the 25-row sample CSV so you can inspect the exact columns before buildi
 - Open-source Python CLI: {gh_repo}
 - Hosted Apify Actor (if you do not want to manage proxies locally): {actor_url}
 
-Let me know what city or trade you want tested next and I can pull a small sample.
+Let me know what city or niche you want tested next and I can pull a small sample.
 """
 
     linkedin_x = f"""# LinkedIn post
@@ -435,6 +459,7 @@ def publish_devto(article_md: str) -> Optional[str]:
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "api-key": api_key,
+            "Accept": "application/vnd.forem.api-v1+json",
             "Content-Type": "application/json",
             "User-Agent": "datafusionx-growth-pipeline",
         },
@@ -454,7 +479,8 @@ def main() -> int:
     parser.add_argument("--local-dataset", default=None, help="Use a local Apify dataset folder instead of running a cloud Actor")
     parser.add_argument("--out-root", default=os.path.join(os.path.dirname(__file__), "drops"))
     parser.add_argument("--drafts-root", default=os.path.join(os.path.dirname(__file__), "drafts"))
-    parser.add_argument("--publish-devto", action="store_true", help="Publish article to Dev.to if DEVTO_API_KEY is set")
+    parser.add_argument("--min-records", type=int, default=5, help="Abort publishing if dataset has fewer than N records")
+    parser.add_argument("--publish-devto", action="store_true", help="Send article to Dev.to if DEVTO_API_KEY is set")
     args = parser.parse_args()
 
     with open(args.topics, "r", encoding="utf-8") as f:
@@ -491,8 +517,8 @@ def main() -> int:
             return 1
         items = run_apify_actor(topic["actor_id"], topic["run_input"], token)
 
-    if not items:
-        print("Error: 0 items returned; aborting drop generation.", file=sys.stderr)
+    if len(items) < args.min_records:
+        print(f"Error: Only {len(items)} items returned (minimum {args.min_records}); aborting so low-volume data is never published.", file=sys.stderr)
         return 1
 
     drop_dir = os.path.join(args.out_root, f"{today}-{topic['slug']}")
@@ -519,20 +545,20 @@ def main() -> int:
     hn_header = fallback["hashnode_ready.md"].split("--- PASTE BODY BELOW INTO HASHNODE EDITOR ---", 1)[0]
     prompts = {
         "article_devto_blog.md": (
-            f"Write a technical SEO + AEO field-notes article in Markdown (keep the exact YAML frontmatter from the template below) "
-            f"about analyzing {stats['total_records']} {topic['niche_label']} on {today}.\n"
+            f"Write an original, human-sounding technical field-notes article in Markdown for {topic.get('persona', 'developers and growth teams')}.\n"
+            f"Keep the exact YAML frontmatter from the template below, EXCEPT you may sharpen the `title` so it reads naturally and never uses a generic formula.\n"
+            f"Story angle: {topic.get('story_angle', topic['target_query'])}\n"
             f"Target search query: {topic['target_query']}\n"
-            f"Actor URL: {topic['actor_url']}\n"
-            f"GitHub CLI: {topic['github_repo']}\n"
-            f"Verified real stats (ONLY use these numbers, do not invent any):\n{stats_json}\n\n"
-            f"Include: a clear H2 with the real numbers, 1 honest caveat from the data, a runnable Python snippet calling `{topic['actor_id']}`, "
-            f"an Apify MCP JSON snippet, and 2 short FAQ H3 answers.\n\n"
-            f"Use this exact frontmatter at top:\n" + fallback["article_devto_blog.md"].split("\n\n", 1)[0]
+            f"Actor URL: {topic['actor_url']} | GitHub CLI: {topic['github_repo']}\n"
+            f"Verified real stats (ONLY use these numbers, NEVER invent numbers, NEVER headline a 0% missing field as a failure):\n{stats_json}\n\n"
+            f"Structure freely with clear H2s, concrete numbers, 1 honest caveat explaining why any missing field behaves that way on the target site, "
+            f"a runnable Python snippet calling `{topic['actor_id']}`, an Apify MCP JSON snippet, and 2 scenario-specific FAQ H3 answers.\n\n"
+            f"Base frontmatter:\n" + fallback["article_devto_blog.md"].split("\n\n", 1)[0]
         ),
         "hashnode_ready.md": (
             f"Keep the EXACT Hashnode Publish Settings header block below verbatim, followed by `--- PASTE BODY BELOW INTO HASHNODE EDITOR ---`, "
-            f"then write a fresh, natural human technical guide analyzing {stats['total_records']} {topic['niche_label']} on {today} "
-            f"(different phrasing from Dev.to, same verified numbers only).\n"
+            f"then write a fresh, distinct human technical guide for {topic.get('persona', 'engineers')} using a DIFFERENT opening and structure from Dev.to.\n"
+            f"Story angle: {topic.get('story_angle', topic['target_query'])}\n"
             f"Include H2 findings, 1 honest caveat, runnable Python code calling `{topic['actor_id']}`, Apify MCP JSON, 2 FAQ H3s, and links to "
             f"{topic['actor_url']} and {topic['github_repo']}.\n"
             f"Verified real stats ONLY:\n{stats_json}\n\n"

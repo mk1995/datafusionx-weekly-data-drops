@@ -125,9 +125,11 @@ def compute_dataset_stats(items: List[dict], actor_slug: str) -> Dict[str, Any]:
             if tool:
                 crm_counter[str(tool)] += 1
         if it.get("city"):
-            city_counter[str(it["city"])] += 1
+            city_norm = str(it["city"]).strip().title()
+            if city_norm:
+                city_counter[city_norm] += 1
         if it.get("category"):
-            cat_counter[str(it["category"])] += 1
+            cat_counter[str(it["category"]).strip()] += 1
 
     if pixel_counter:
         stats["top_ad_pixels"] = pixel_counter.most_common(5)
