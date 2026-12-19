@@ -82,31 +82,53 @@
     "target_query": "how to detect Meta Pixel Google Ads and missing live chat on B2B websites",
     "subreddits": ["r/gohighlevel", "r/coldemail", "r/n8n"],
     "devto_tags": ["webscraping", "seo", "automation", "python"],
-    "niche_label": "local service websites audited for ad pixels and live chat",
+    "niche_label": "local plumbing websites audited for ad pixels and live chat",
     "run_input": {
-      "urls": ["https://ejplumbing.com/", "https://www.almadenvalleyplumbing.com/"],
+      "urls": [
+        "https://www.natanplumbing.com/",
+        "https://gomezseweranddrain.com/",
+        "https://cleardrainplumbing.com/",
+        "https://www.servicechampions.net/",
+        "https://josesplumbingrooter.com/",
+        "https://knockoutplumbingrepipe.com/",
+        "https://pureplumbingsolutionsca.com/",
+        "https://www.oroproinc.com/",
+        "https://usaleakdetector.com/",
+        "https://total-uc.com/",
+        "http://bigbear-plumbing.com/",
+        "https://www.rooterhero.com/",
+        "https://ejplumbing.com/",
+        "https://www.almadenvalleyplumbing.com/",
+        "https://www.allclearplumbing.com/"
+      ],
       "maxSubpages": 2,
       "checkMxRecords": true
     }
   },
   {
-    "slug": "dubizzle-dubai-apartments-aed-sqft",
-    "actor_id": "devil_port369-owner/dubizzle-property",
-    "actor_name": "Dubizzle Scraper",
-    "actor_url": "https://apify.com/devil_port369-owner/dubizzle-property",
-    "github_repo": "https://github.com/mk1995/dubai-uae-dubizzle-property-scraper-cli",
-    "target_query": "how to scrape Dubai property prices per sqft from Dubizzle UAE",
-    "subreddits": ["r/dubai", "r/realestateinvesting", "r/webscraping"],
-    "devto_tags": ["webscraping", "realestate", "python", "data"],
-    "niche_label": "Dubai residential apartments for sale on Dubizzle UAE",
+    "slug": "email-verifier-cold-outreach-bounce-audit",
+    "actor_id": "devil_port369-owner/email-verifier",
+    "actor_name": "Bulk Email Verifier",
+    "actor_url": "https://apify.com/devil_port369-owner/email-verifier",
+    "github_repo": "https://github.com/mk1995/bulk-smtp-email-verifier-python-n8n",
+    "target_query": "how to verify scraped business emails for catch-all and SMTP bounces",
+    "subreddits": ["r/coldemail", "r/leadgeneration", "r/n8n"],
+    "devto_tags": ["email", "coldemail", "python", "automation"],
+    "niche_label": "scraped business and test emails audited for SMTP and catch-all risk",
     "run_input": {
-      "url": "https://dubai.dubizzle.com/en/property-for-sale/residential/apartmentflat/",
-      "max_result": 50
-    },
-    "variants": [
-      {"slug": "dubizzle-dubai-apartments-aed-sqft", "niche_label": "Dubai residential apartments for sale on Dubizzle UAE", "run_input_override": {"url": "https://dubai.dubizzle.com/en/property-for-sale/residential/apartmentflat/"}},
-      {"slug": "dubizzle-dubai-villas-aed-sqft", "niche_label": "Dubai residential villas for sale on Dubizzle UAE", "run_input_override": {"url": "https://dubai.dubizzle.com/en/property-for-sale/residential/villahouse/"}}
-    ]
+      "emails": [
+        "info@natanplumbing.com",
+        "services@gomezseweranddrain.com",
+        "contactus@cleardrainplumbing.com",
+        "hello@apify.com",
+        "support@apify.com",
+        "info@stripe.com",
+        "test@mailinator.com",
+        "noreply@guerrillamail.com",
+        "fake-user-99999@invalid-domain-example.invalid",
+        "sales@hubspot.com"
+      ]
+    }
   },
   {
     "slug": "realtor-austin-agent-leads-benchmark",

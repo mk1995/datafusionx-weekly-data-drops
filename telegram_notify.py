@@ -118,8 +118,9 @@ def notify_telegram_drop(
 
     reply_markup = json.dumps({"inline_keyboard": buttons})
 
+    ok = False
     if cover_path and os.path.exists(cover_path) and cover_path.endswith(".png"):
-        _post_multipart(
+        ok = _post_multipart(
             token,
             "sendPhoto",
             {
@@ -132,7 +133,7 @@ def notify_telegram_drop(
             "image/png",
         )
     else:
-        _post_json(
+        ok = _post_json(
             token,
             "sendMessage",
             {
@@ -141,6 +142,9 @@ def notify_telegram_drop(
                 "reply_markup": {"inline_keyboard": buttons},
             },
         )
+    if not ok:
+        print("WARN: Telegram delivery failed. Check TELEGRAM_CHAT_ID (must be your personal numeric ID from @userinfobot, not the bot ID) and make sure you tapped START on your bot.")
+        return False
 
     # Tap-to-copy Dev.to URL for Medium Import
     if devto_url:
