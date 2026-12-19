@@ -30,7 +30,16 @@ from typing import Any, Dict, List, Optional
 from cover_gen import generate_cover_image
 from style_check import HUMANIZE_SYSTEM_PROMPT, lint_text
 from stats_engine import compute_dataset_stats, export_sample_csv
-from telegram_notify import notify_telegram_drop
+from telegram_notify import notify_telegram_drop, notify_telegram_error
+
+AFFILIATE_PARAM = "fpr=lklf0"
+
+
+def with_ref(url: str) -> str:
+    if not url or "apify.com" not in url or "fpr=" in url:
+        return url
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}{AFFILIATE_PARAM}"
 
 
 def load_local_dataset(dataset_dir: str) -> List[dict]:
@@ -134,9 +143,11 @@ def call_llm(prompt: str) -> Optional[str]:
     return None
 
 
-def generate_with_lint(prompt: str, fallback_text: str) -> str:
+def generate_with_lint(prompt: str, fallback_text: str, min_words: int = 80) -> str:
     text = call_llm(prompt)
-    if not text:
+    if not text or len(text.split()) < min_words:
+        if text:
+            print(f"WARN: LLM output too short ({len(text.split())} words < {min_words}); using verified structured writer.")
         return fallback_text
 
     check = lint_text(text)
@@ -152,14 +163,17 @@ def generate_with_lint(prompt: str, fallback_text: str) -> str:
         + text
     )
     rewritten = call_llm(fix_prompt)
-    return rewritten or text
+    if rewritten and len(rewritten.split()) >= min_words:
+        return rewritten
+    return fallback_text
 
 
 def build_deterministic_assets(topic: dict, stats: dict, sample_cols: List[str], today: str) -> Dict[str, str]:
     n = stats.get("total_records", 0)
     actor_name = topic["actor_name"]
     actor_id = topic["actor_id"]
-    actor_url = topic["actor_url"]
+    actor_canonical = topic["actor_url"].split("?")[0]
+    actor_url = with_ref(actor_canonical)
     gh_repo = topic["github_repo"]
     niche = topic["niche_label"]
     target_q = topic["target_query"]
@@ -265,7 +279,7 @@ title: "{article_title}"
 published: false
 description: "Field breakdown of {n} {niche} ({today}): {headline_stat}, exact JSON schema, Python extraction code, and a 25-row sample CSV."
 tags: {tags_yaml}
-canonical_url: {actor_url}
+canonical_url: {actor_canonical}
 ---
 
 {opening_para}
@@ -338,7 +352,7 @@ You can inspect the 25-row sample CSV at [sample_25_rows.csv on GitHub](https://
 - **Subtitle:** {hn_subtitle}
 - **Slug:** `{hn_slug}`
 - **Tags (pick up to 5):** `{hn_tags}`
-- **Canonical URL (Are you republishing?):** `{actor_url}`
+- **Canonical URL (Are you republishing?):** `{actor_canonical}`
 - **SEO Title (max 60 chars):** {seo_title}
 - **SEO Description (max 156 chars):** {seo_desc}
 - **Cover / OG Image (upload file):** `cover_1200x630.png` (sent in Telegram right above this file; HTTPS fallback: `https://manojkarki2020.com.np/og-image.jpg`)
@@ -586,7 +600,13 @@ def main() -> int:
         items = run_apify_actor(topic["actor_id"], topic["run_input"], token)
 
     if len(items) < args.min_records:
-        print(f"Error: Only {len(items)} items returned (minimum {args.min_records}); aborting so low-volume data is never published.", file=sys.stderr)
+        msg = (
+            f"Run aborted for {topic['actor_id']}: only {len(items)} items returned (minimum {args.min_records}).\n"
+            f"Input used: {json.dumps(topic['run_input'])}\n"
+            f"Tip: try a broader query or an account/city with more public records (for Instagram Following, use a public handle that follows 50+ accounts like garyvee or hubspot)."
+        )
+        print(f"Error: {msg}", file=sys.stderr)
+        notify_telegram_error(topic["actor_name"], msg)
         return 1
 
     drop_dir = os.path.join(args.out_root, f"{today}-{topic['slug']}")
@@ -612,13 +632,14 @@ def main() -> int:
     csv_gh_url = f"https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv"
 
     hn_header = fallback["hashnode_ready.md"].split("--- PASTE BODY BELOW INTO HASHNODE EDITOR ---", 1)[0]
+    actor_ref_url = with_ref(topic["actor_url"])
     prompts = {
         "article_devto_blog.md": (
-            f"Write an original, human-sounding technical field-notes article in Markdown for {topic.get('persona', 'developers and growth teams')}.\n"
+            f"Write an original, human-sounding technical field-notes article (300-480 words) in Markdown for {topic.get('persona', 'developers and growth teams')}.\n"
             f"Keep the exact YAML frontmatter from the template below, EXCEPT you may sharpen the `title` so it reads naturally and never uses a generic formula.\n"
             f"Story angle: {topic.get('story_angle', topic['target_query'])}\n"
             f"Target search query: {topic['target_query']}\n"
-            f"Actor URL: {topic['actor_url']} | GitHub CLI: {topic['github_repo']}\n"
+            f"Actor CTA URL (ALWAYS use this exact referral link in body): {actor_ref_url} | GitHub CLI: {topic['github_repo']}\n"
             f"Verified real stats (ONLY use these numbers, NEVER invent numbers, NEVER headline a 0% missing field as a failure):\n{stats_json}\n\n"
             f"Structure freely with clear H2s, concrete numbers, 1 honest caveat explaining why any missing field behaves that way on the target site, "
             f"a runnable Python snippet calling `{topic['actor_id']}`, an Apify MCP JSON snippet, and 2 scenario-specific FAQ H3 answers.\n\n"
@@ -626,32 +647,38 @@ def main() -> int:
         ),
         "hashnode_ready.md": (
             f"Keep the EXACT Hashnode Publish Settings header block below verbatim, followed by `--- PASTE BODY BELOW INTO HASHNODE EDITOR ---`, "
-            f"then write a fresh, distinct human technical guide for {topic.get('persona', 'engineers')} using a DIFFERENT opening and structure from Dev.to.\n"
+            f"then write a fresh, distinct human technical guide (320-500 words) for {topic.get('persona', 'engineers')} using a DIFFERENT opening and structure from Dev.to.\n"
             f"Story angle: {topic.get('story_angle', topic['target_query'])}\n"
             f"Include H2 findings, 1 honest caveat, runnable Python code calling `{topic['actor_id']}`, Apify MCP JSON, 2 FAQ H3s, and links to "
-            f"{topic['actor_url']} and {topic['github_repo']}.\n"
+            f"{actor_ref_url} and {topic['github_repo']}.\n"
             f"Verified real stats ONLY:\n{stats_json}\n\n"
             f"EXACT HEADER BLOCK TO KEEP:\n{hn_header}--- PASTE BODY BELOW INTO HASHNODE EDITOR ---"
         ),
         "reddit_post.md": (
-            f"Write a 2-part natural Reddit discussion post for {', '.join(topic['subreddits'])} sharing real findings from checking "
+            f"Write a 2-part natural Reddit discussion post (150-280 words total) for {', '.join(topic['subreddits'])} sharing real findings from checking "
             f"{stats['total_records']} {topic['niche_label']}.\n"
             f"- Part 1 (Main Post): ZERO URLs, ZERO links, ZERO emojis, and STRICTLY FORBIDDEN AutoMod trigger phrases "
             f"(NEVER write 'drop a comment', 'comment below', 'DM me', 'want the CSV', 'want the script', 'I scraped', 'tool', 'Apify', or 'Actor'). "
             f"Share 5-6 concrete observations from the real stats and end with a genuine discussion question for peers in the subreddit.\n"
-            f"- Part 2 (Reply ONLY if asked in comments): Short 2-line casual reply sharing the sample CSV ({csv_gh_url}), Python CLI ({topic['github_repo']}), and Apify Actor ({topic['actor_url']}).\n"
+            f"- Part 2 (Reply ONLY if asked in comments): Short 2-line casual reply sharing the sample CSV ({csv_gh_url}), Python CLI ({topic['github_repo']}), and Apify Actor referral link ({actor_ref_url}).\n"
             f"Real stats ONLY:\n{stats_json}"
         ),
         "linkedin_x_post.md": (
-            f"Write 1 short LinkedIn post (under 150 words) + 1 three-post X thread sharing concrete numbers from scraping "
-            f"{stats['total_records']} {topic['niche_label']} on {today}. Zero emojis, zero buzzwords. Link {topic['github_repo']} and {topic['actor_url']}.\n"
+            f"Write 1 short LinkedIn post (100-150 words) + 1 three-post X thread sharing concrete numbers from pulling "
+            f"{stats['total_records']} {topic['niche_label']} on {today}. Zero emojis, zero buzzwords. Link {topic['github_repo']} and {actor_ref_url}.\n"
             f"Real stats ONLY:\n{stats_json}"
         ),
     }
 
+    min_word_map = {
+        "article_devto_blog.md": 180,
+        "hashnode_ready.md": 220,
+        "reddit_post.md": 90,
+        "linkedin_x_post.md": 90,
+    }
     all_passed = True
     for fname, prompt in prompts.items():
-        content = generate_with_lint(prompt, fallback[fname])
+        content = generate_with_lint(prompt, fallback[fname], min_words=min_word_map.get(fname, 80))
         out_path = os.path.join(draft_dir, fname)
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(content)

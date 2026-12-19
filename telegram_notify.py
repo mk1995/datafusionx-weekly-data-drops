@@ -98,6 +98,22 @@ def _extract_social_parts(draft_dir: str, topic: dict) -> Dict[str, str]:
     return out
 
 
+def notify_telegram_error(actor_name: str, detail: str) -> bool:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return False
+    return _post_json(
+        token,
+        "sendMessage",
+        {
+            "chat_id": chat_id,
+            "disable_web_page_preview": True,
+            "text": f"Run stopped ({actor_name}):\n\n{detail[:3500]}",
+        },
+    )
+
+
 def notify_telegram_drop(
     topic: dict,
     stats: dict,
@@ -152,15 +168,17 @@ def notify_telegram_drop(
         row2.append({"text": "Post to X", "url": social["x_intent"]})
     buttons.append(row2)
 
-    # Row 3: Hashnode + Sample CSV
+    # Row 3: Open target Subreddit (clean link, no spammy query params) + Open Hashnode
+    sub = (topic.get("subreddits") or ["r/webscraping"])[0].replace("r/", "").strip()
     buttons.append([
+        {"text": f"Open r/{sub}", "url": f"https://www.reddit.com/r/{urllib.parse.quote(sub)}/"},
         {"text": "Open Hashnode", "url": "https://datafusionx.hashnode.dev"},
-        {"text": "25-Row Sample CSV", "url": csv_gh_url},
     ])
 
-    # Row 4: Regenerate callback
+    # Row 4: Sample CSV + Regenerate callback
     actor_short = topic["actor_id"].split("/")[-1][:36]
     buttons.append([
+        {"text": "25-Row Sample CSV", "url": csv_gh_url},
         {"text": "Regenerate Draft", "callback_data": f"regen:{actor_short}"},
     ])
 
