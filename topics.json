@@ -192,5 +192,31 @@
       {"slug": "realtor-miami-agent-leads-benchmark", "niche_label": "Miami FL real estate agents on Realtor.com", "run_input_override": {"locations": ["Miami, FL"]}},
       {"slug": "realtor-phoenix-agent-leads-benchmark", "niche_label": "Phoenix AZ real estate agents on Realtor.com", "run_input_override": {"locations": ["Phoenix, AZ"]}}
     ]
+  },
+  {
+    "slug": "dubizzle-dubai-apartments-aed-sqft",
+    "actor_id": "devil_port369-owner/dubizzle-property",
+    "actor_name": "Dubizzle Scraper",
+    "actor_url": "https://apify.com/devil_port369-owner/dubizzle-property",
+    "github_repo": "https://github.com/mk1995/dubai-uae-dubizzle-property-scraper-cli",
+    "target_query": "how to scrape Dubai property prices per sqft from Dubizzle UAE",
+    "subreddits": ["r/dubai", "r/realestateinvesting", "r/webscraping"],
+    "devto_tags": ["webscraping", "realestate", "python", "data"],
+    "niche_label": "Dubai residential apartments for sale on Dubizzle UAE",
+    "persona": "UAE real estate analysts, property investors, and brokerage data teams",
+    "story_angle": "Analyzing live AED pricing, price-per-sqft dispersion, and broker coverage across Dubai property listings on Dubizzle UAE",
+    "opening_paragraph": "Tracking Dubai property pricing manually across brokerage portals misses how fast AED per-sqft spreads shift between neighborhoods. Exporting structured Dubizzle UAE search results gives you clean median price, size, and listing metrics in one dataset.",
+    "title_template": "Dubai property pricing snapshot across {n} {niche}",
+    "caveat": "Listing cards vary in how brokers format community names and square-footage fields, so normalizing size_sqft and filtering outliers before calculating AED per sqft keeps benchmarks accurate.",
+    "faq_q1": "What real estate fields does Dubizzle Scraper extract for Dubai and UAE listings?",
+    "faq_a1": "Each record exports listing title, price in AED, size_sqft, bedrooms, bathrooms, neighborhood/emirate, broker or agency metadata, and direct listing URL in JSON, CSV, or Excel.",
+    "run_input": {
+      "url": "https://dubai.dubizzle.com/en/property-for-sale/residential/apartmentflat/",
+      "max_result": 40
+    },
+    "variants": [
+      {"slug": "dubizzle-dubai-apartments-aed-sqft", "niche_label": "Dubai residential apartments for sale on Dubizzle UAE", "run_input_override": {"url": "https://dubai.dubizzle.com/en/property-for-sale/residential/apartmentflat/"}},
+      {"slug": "dubizzle-dubai-villas-aed-sqft", "niche_label": "Dubai residential villas for sale on Dubizzle UAE", "run_input_override": {"url": "https://dubai.dubizzle.com/en/property-for-sale/residential/villahouse/"}}
+    ]
   }
 ]
