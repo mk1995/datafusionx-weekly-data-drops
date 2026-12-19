@@ -74,7 +74,7 @@ def call_llm(prompt: str) -> Optional[str]:
     if gemini_key:
         override = os.environ.get("GEMINI_MODEL", "").strip()
         candidates = [override] if override else []
-        for m in ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"]:
+        for m in ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash"]:
             if m not in candidates:
                 candidates.append(m)
         for model in candidates:
@@ -90,7 +90,7 @@ def call_llm(prompt: str) -> Optional[str]:
                 method="POST",
             )
             try:
-                with urllib.request.urlopen(req, timeout=90) as resp:
+                with urllib.request.urlopen(req, timeout=45) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 txt = data["candidates"][0]["content"]["parts"][0]["text"].strip()
                 if txt:
@@ -483,11 +483,18 @@ def publish_devto(article_md: str) -> Optional[str]:
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    url = data.get("url")
-    print(f"Published to Dev.to (published={live}): {url}")
-    return url
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        url = data.get("url")
+        print(f"Published to Dev.to (published={live}): {url}")
+        return url
+    except urllib.error.HTTPError as e:
+        print(f"WARN: Dev.to API HTTP {e.code} (update DEVTO_API_KEY in GitHub Secrets if rotated): {e.read().decode('utf-8', errors='replace')[:180]}")
+        return None
+    except Exception as e:
+        print(f"WARN: Dev.to publish error: {e}")
+        return None
 
 
 def main() -> int:
