@@ -79,41 +79,23 @@ def _send_chunks(token: str, chat_id: str, text: str, header: str = "") -> None:
         full = full[len(chunk):].lstrip("\n")
 
 
-def _extract_social_intents(draft_dir: str, topic: dict) -> Dict[str, str]:
-    intents: Dict[str, str] = {}
-
-    # 1. LinkedIn & X pre-filled 1-tap share URLs
+def _extract_social_parts(draft_dir: str, topic: dict) -> Dict[str, str]:
+    out: Dict[str, str] = {}
     li_path = os.path.join(draft_dir, "linkedin_x_post.md")
     if os.path.exists(li_path):
         raw = open(li_path, "r", encoding="utf-8").read()
         parts = raw.split("---", 1)
         li_text = re.sub(r"^#\s*LinkedIn[^\n]*\n+", "", parts[0].strip()).strip()
         if li_text:
-            intents["linkedin"] = "https://www.linkedin.com/feed/?shareActive=true&text=" + urllib.parse.quote(li_text[:1300])
+            out["linkedin_text"] = li_text
         if len(parts) > 1:
-            x_sec = parts[1]
+            x_sec = parts[1].strip()
+            out["x_full"] = x_sec
             m = re.search(r"\*\*Post 1/3:\*\*\s*(.*?)(?=\*\*Post 2/3:\*\*|\Z)", x_sec, re.S)
-            tweet1 = (m.group(1).strip() if m else x_sec.strip())[:275]
+            tweet1 = (m.group(1).strip() if m else x_sec.strip())[:270]
             if tweet1:
-                intents["x"] = "https://x.com/intent/post?text=" + urllib.parse.quote(tweet1)
-
-    # 2. Reddit 0-link Part 1 pre-filled submit URL
-    rd_path = os.path.join(draft_dir, "reddit_post.md")
-    if os.path.exists(rd_path):
-        raw_rd = open(rd_path, "r", encoding="utf-8").read()
-        p1 = raw_rd.split("## Part 2:", 1)[0]
-        m_title = re.search(r"\*\*Title:\*\*\s*(.+)", p1)
-        r_title = m_title.group(1).strip() if m_title else f"{topic['actor_name']} dataset breakdown"
-        body_part = re.sub(r"^#[^\n]*\n+|## Part 1[^\n]*\n+|\*\*Title:\*\*[^\n]*\n+", "", p1).strip()
-        sub = (topic.get("subreddits") or ["r/webscraping"])[0].replace("r/", "").strip()
-        intents["reddit_sub"] = f"r/{sub}"
-        intents["reddit"] = (
-            f"https://www.reddit.com/r/{urllib.parse.quote(sub)}/submit?type=TEXT"
-            f"&title={urllib.parse.quote(r_title[:280])}"
-            f"&text={urllib.parse.quote(body_part[:1400])}"
-        )
-
-    return intents
+                out["x_intent"] = "https://x.com/intent/post?text=" + urllib.parse.quote(tweet1)
+    return out
 
 
 def notify_telegram_drop(
@@ -150,7 +132,7 @@ def notify_telegram_drop(
     else:
         caption_lines.append("Drafts ready below (update DEVTO_API_KEY in GitHub Secrets for 1-tap Dev.to).")
 
-    intents = _extract_social_intents(draft_dir, topic)
+    social = _extract_social_parts(draft_dir, topic)
     buttons: List[List[Dict[str, str]]] = []
 
     # Row 1: 1-tap Dev.to live publish (via Cloudflare Worker callback) OR open live + Medium Import
@@ -162,26 +144,23 @@ def notify_telegram_drop(
     row1.append({"text": "1-Click Medium Import", "url": "https://medium.com/p/import"})
     buttons.append(row1)
 
-    # Row 2: 1-tap pre-filled LinkedIn & X share buttons
+    # Row 2: Working mobile-safe share links (X intent + LinkedIn share-offsite URL)
     row2: List[Dict[str, str]] = []
-    if intents.get("linkedin"):
-        row2.append({"text": "Share to LinkedIn", "url": intents["linkedin"]})
-    if intents.get("x"):
-        row2.append({"text": "Post to X", "url": intents["x"]})
-    if row2:
-        buttons.append(row2)
+    share_target = devto_url or csv_gh_url
+    row2.append({"text": "Share Link on LinkedIn", "url": "https://www.linkedin.com/sharing/share-offsite/?url=" + urllib.parse.quote(share_target)})
+    if social.get("x_intent"):
+        row2.append({"text": "Post to X", "url": social["x_intent"]})
+    buttons.append(row2)
 
-    # Row 3: 1-tap pre-filled Reddit submit + Hashnode
-    row3: List[Dict[str, str]] = []
-    if intents.get("reddit"):
-        row3.append({"text": f"Post to {intents.get('reddit_sub', 'Reddit')}", "url": intents["reddit"]})
-    row3.append({"text": "Open Hashnode", "url": "https://datafusionx.hashnode.dev"})
-    buttons.append(row3)
+    # Row 3: Hashnode + Sample CSV
+    buttons.append([
+        {"text": "Open Hashnode", "url": "https://datafusionx.hashnode.dev"},
+        {"text": "25-Row Sample CSV", "url": csv_gh_url},
+    ])
 
-    # Row 4: Sample CSV + Regenerate callback
+    # Row 4: Regenerate callback
     actor_short = topic["actor_id"].split("/")[-1][:36]
     buttons.append([
-        {"text": "25-Row Sample CSV", "url": csv_gh_url},
         {"text": "Regenerate Draft", "callback_data": f"regen:{actor_short}"},
     ])
 
@@ -228,23 +207,25 @@ def notify_telegram_drop(
             },
         )
 
-    # Reddit Part 1 & Part 2
+    # Reddit Part 1 & Part 2 (post natively in Reddit app — avoids mobile-web spam filter!)
     reddit_path = os.path.join(draft_dir, "reddit_post.md")
     if os.path.exists(reddit_path):
         with open(reddit_path, "r", encoding="utf-8") as f:
             raw_reddit = f.read()
         if "## Part 2:" in raw_reddit:
             p1, p2 = raw_reddit.split("## Part 2:", 1)
-            _send_chunks(token, chat_id, p1.strip(), "REDDIT PART 1 (0 links - or tap Post to Reddit button above):")
-            _send_chunks(token, chat_id, "## Part 2:" + p2.strip(), "REDDIT PART 2 (reply in comments):")
+            _send_chunks(token, chat_id, p1.strip(), "REDDIT PART 1 (0 links, AutoMod-safe — paste inside Reddit app):")
+            _send_chunks(token, chat_id, "## Part 2:" + p2.strip(), "REDDIT PART 2 (ONLY reply if someone asks in comments):")
         else:
             _send_chunks(token, chat_id, raw_reddit, "REDDIT DRAFT:")
 
-    # LinkedIn + X message (full thread)
-    li_path = os.path.join(draft_dir, "linkedin_x_post.md")
-    if os.path.exists(li_path):
-        with open(li_path, "r", encoding="utf-8") as f:
-            _send_chunks(token, chat_id, f.read(), "LINKEDIN + X FULL THREAD:")
+    # Separate clean LinkedIn copy block (paste in LinkedIn app + attach cover PNG for 3x reach)
+    if social.get("linkedin_text"):
+        _send_chunks(token, chat_id, social["linkedin_text"], "LINKEDIN POST (copy & paste in LinkedIn app + attach cover image above):")
+
+    # Separate clean X thread block
+    if social.get("x_full"):
+        _send_chunks(token, chat_id, social["x_full"], "X / TWITTER THREAD (tap Post to X button above for Post 1):")
 
     # Attach complete hashnode_ready.md as tap-to-open document
     hn_path = os.path.join(draft_dir, "hashnode_ready.md")

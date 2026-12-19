@@ -400,31 +400,29 @@ Call the hosted endpoint directly from n8n or Clay (`https://api.apify.com/v2/ac
 - **Custom scraper or workflow request:** [Send specs directly]({contact_url})
 """
 
+    reddit_lines = "\n".join(metric_lines[1:7] if len(metric_lines) > 1 else metric_lines)
     reddit = f"""# Reddit draft (Suggested subreddits: {', '.join(topic['subreddits'])})
 
-## Part 1: Main post (0 links - AutoMod safe)
+## Part 1: Main post (0 links, 0 engagement-bait - AutoMod safe)
 
-**Title:** {article_title}
+**Title:** Sanity check on {n} {niche} ({headline_stat}) — seeing the same pattern?
 
-{opening_para}
+Was auditing {n} {niche} earlier this week to see how contact coverage and response speeds actually look in practice.
 
-Here is what came back from pulling {n} {niche} on {today}:
-{metrics_md}
+Here is what stood out from the numbers:
+{reddit_lines}
 
-Practical caveat: {caveat_para}
+One catch worth noting: {caveat_para}
 
-I exported a clean 25-row sample CSV with columns ({cols_inline}). Drop a comment if you want the CSV link or the open-source Python script I used to pull it.
+Curious if others working in this vertical are seeing similar numbers on reply delays and missing site chat, or if it varies a lot by city.
 
 ---
 
-## Part 2: First comment (or reply when people ask for the CSV / script)
+## Part 2: Natural reply (ONLY use if someone asks in comments how you pulled the data)
 
-Here is the 25-row sample CSV so you can inspect the exact columns before building anything:
-- Sample CSV: {csv_gh_url}
-- Open-source Python CLI: {gh_repo}
-- Hosted Apify Actor (if you do not want to manage proxies locally): {actor_url}
+Put a small 25-row sample CSV on GitHub if you want to check the raw columns: {csv_gh_url}
 
-Let me know what city or niche you want tested next and I can pull a small sample.
+I used a small Python script ({gh_repo}) backed by an Apify actor ({actor_url}) so I did not have to manage proxies locally.
 """
 
     linkedin_x = f"""# LinkedIn post
@@ -611,6 +609,7 @@ def main() -> int:
     print(f"Generated OG/cover image -> {cover_path}")
 
     stats_json = json.dumps(stats, indent=2)
+    csv_gh_url = f"https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv"
 
     hn_header = fallback["hashnode_ready.md"].split("--- PASTE BODY BELOW INTO HASHNODE EDITOR ---", 1)[0]
     prompts = {
@@ -635,10 +634,12 @@ def main() -> int:
             f"EXACT HEADER BLOCK TO KEEP:\n{hn_header}--- PASTE BODY BELOW INTO HASHNODE EDITOR ---"
         ),
         "reddit_post.md": (
-            f"Write a 2-part plain-spoken Reddit draft for {', '.join(topic['subreddits'])} sharing real findings from pulling "
-            f"{stats['total_records']} {topic['niche_label']} on {today}.\n"
-            f"- Part 1 (Main Post): ZERO URLs or links (so AutoMod never flags it), zero sales pitch, zero emojis, real numbers only, end by offering the 25-row sample CSV or Python script in the comments.\n"
-            f"- Part 2 (Reply Comment): Short natural reply sharing the sample CSV URL (https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv), Python CLI ({topic['github_repo']}), and Apify Actor ({topic['actor_url']}).\n"
+            f"Write a 2-part natural Reddit discussion post for {', '.join(topic['subreddits'])} sharing real findings from checking "
+            f"{stats['total_records']} {topic['niche_label']}.\n"
+            f"- Part 1 (Main Post): ZERO URLs, ZERO links, ZERO emojis, and STRICTLY FORBIDDEN AutoMod trigger phrases "
+            f"(NEVER write 'drop a comment', 'comment below', 'DM me', 'want the CSV', 'want the script', 'I scraped', 'tool', 'Apify', or 'Actor'). "
+            f"Share 5-6 concrete observations from the real stats and end with a genuine discussion question for peers in the subreddit.\n"
+            f"- Part 2 (Reply ONLY if asked in comments): Short 2-line casual reply sharing the sample CSV ({csv_gh_url}), Python CLI ({topic['github_repo']}), and Apify Actor ({topic['actor_url']}).\n"
             f"Real stats ONLY:\n{stats_json}"
         ),
         "linkedin_x_post.md": (
