@@ -465,10 +465,10 @@ Hosted Actor on Apify (JSON/CSV/MCP ready): {actor_url}
     }
 
 
-def publish_devto(article_md: str) -> Optional[str]:
+def publish_devto(article_md: str) -> Dict[str, Any]:
     api_key = os.environ.get("DEVTO_API_KEY", "").strip()
     if not api_key:
-        return None
+        return {}
     live = os.environ.get("DEVTO_PUBLISH", "false").lower() == "true"
     body_md = article_md.replace("published: false", f"published: {'true' if live else 'false'}", 1)
     payload = {"article": {"body_markdown": body_md}}
@@ -486,15 +486,16 @@ def publish_devto(article_md: str) -> Optional[str]:
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+        art_id = data.get("id")
         url = data.get("url")
-        print(f"Published to Dev.to (published={live}): {url}")
-        return url
+        print(f"Published to Dev.to (id={art_id}, published={live}): {url}")
+        return {"id": art_id, "url": url, "published": live}
     except urllib.error.HTTPError as e:
         print(f"WARN: Dev.to API HTTP {e.code} (update DEVTO_API_KEY in GitHub Secrets if rotated): {e.read().decode('utf-8', errors='replace')[:180]}")
-        return None
+        return {}
     except Exception as e:
         print(f"WARN: Dev.to publish error: {e}")
-        return None
+        return {}
 
 
 def main() -> int:
@@ -659,15 +660,24 @@ def main() -> int:
         if not lint["passed"]:
             all_passed = False
 
-    devto_url = None
+    devto_info: Dict[str, Any] = {}
     if args.publish_devto and all_passed:
         with open(os.path.join(draft_dir, "article_devto_blog.md"), "r", encoding="utf-8") as f:
-            devto_url = publish_devto(f.read())
+            devto_info = publish_devto(f.read())
     elif args.publish_devto and not all_passed:
         print("Skipping Dev.to auto-publish because humanize linter flagged issues.")
 
     csv_gh_url = f"https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv"
-    notify_telegram_drop(topic, stats, draft_dir, cover_path, csv_gh_url, devto_url=devto_url)
+    notify_telegram_drop(
+        topic,
+        stats,
+        draft_dir,
+        cover_path,
+        csv_gh_url,
+        devto_url=devto_info.get("url"),
+        devto_id=devto_info.get("id"),
+        devto_published=bool(devto_info.get("published")),
+    )
 
     print(f"\nPublic sample -> {drop_dir}")
     print(f"Private drafts -> {draft_dir} (linter_all_passed={all_passed})")
