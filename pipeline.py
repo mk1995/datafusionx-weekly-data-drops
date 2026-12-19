@@ -30,6 +30,7 @@ from typing import Any, Dict, List, Optional
 from cover_gen import generate_cover_image
 from style_check import HUMANIZE_SYSTEM_PROMPT, lint_text
 from stats_engine import compute_dataset_stats, export_sample_csv
+from telegram_notify import notify_telegram_drop
 
 
 def load_local_dataset(dataset_dir: str) -> List[dict]:
@@ -453,14 +454,26 @@ def main() -> int:
     with open(args.topics, "r", encoding="utf-8") as f:
         topics = json.load(f)
 
-    today = dt.date.today().isoformat()
+    today_date = dt.date.today()
+    today = today_date.isoformat()
+    slot = max(0, (today_date - dt.date(2026, 1, 1)).days // 3)
     if args.topic_index is not None:
         idx = args.topic_index % len(topics)
+        variant_cycle = 0
     else:
-        week_num = dt.date.today().isocalendar()[1]
-        idx = week_num % len(topics)
-    topic = topics[idx]
-    print(f"Selected topic [{idx}]: {topic['slug']} ({topic['actor_id']})")
+        idx = slot % len(topics)
+        variant_cycle = slot // len(topics)
+
+    topic = dict(topics[idx])
+    topic["run_input"] = dict(topic["run_input"])
+    variants = topic.get("variants") or []
+    if variants and args.topic_index is None:
+        v = variants[variant_cycle % len(variants)]
+        topic["slug"] = v.get("slug", topic["slug"])
+        topic["niche_label"] = v.get("niche_label", topic["niche_label"])
+        if v.get("run_input_override"):
+            topic["run_input"].update(v["run_input_override"])
+    print(f"Selected topic [{idx}] (slot {slot}): {topic['slug']} ({topic['actor_id']})")
 
     if args.local_dataset:
         items = load_local_dataset(args.local_dataset)
@@ -545,9 +558,15 @@ def main() -> int:
         if not lint["passed"]:
             all_passed = False
 
-    if args.publish_devto:
+    devto_url = None
+    if args.publish_devto and all_passed:
         with open(os.path.join(draft_dir, "article_devto_blog.md"), "r", encoding="utf-8") as f:
-            publish_devto(f.read())
+            devto_url = publish_devto(f.read())
+    elif args.publish_devto and not all_passed:
+        print("Skipping Dev.to auto-publish because humanize linter flagged issues.")
+
+    csv_gh_url = f"https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv"
+    notify_telegram_drop(topic, stats, draft_dir, cover_path, csv_gh_url, devto_url=devto_url)
 
     print(f"\nPublic sample -> {drop_dir}")
     print(f"Private drafts -> {draft_dir} (linter_all_passed={all_passed})")

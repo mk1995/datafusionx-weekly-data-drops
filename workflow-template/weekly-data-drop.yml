@@ -2,17 +2,18 @@ name: Refresh Sample Datasets
 
 on:
   schedule:
+    # Runs every Monday and Thursday at 14:00 UTC (rotates Actor + City automatically)
     - cron: "0 14 * * 1,4"
   workflow_dispatch:
     inputs:
       topic_index:
-        description: "Optional topic index from topics.json (leave blank for rotation)"
+        description: "Optional topic index 0-5 from topics.json (leave blank for smart auto-rotation)"
         required: false
         default: ""
       publish_devto:
-        description: "Send article to Dev.to API (requires DEVTO_API_KEY secret)"
+        description: "Send article to Dev.to API (uses DEVTO_PUBLISH repo variable for draft vs live)"
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -32,29 +33,31 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Pull fresh dataset sample
+      - name: Pull fresh dataset sample and notify Telegram
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
-          DEVTO_PUBLISH: ${{ vars.DEVTO_PUBLISH || 'false' }}
+          DEVTO_PUBLISH: ${{ vars.DEVTO_PUBLISH || 'true' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           ARGS=""
           if [ -n "${{ github.event.inputs.topic_index }}" ]; then
             ARGS="$ARGS --topic-index ${{ github.event.inputs.topic_index }}"
           fi
-          if [ "${{ github.event.inputs.publish_devto }}" = "true" ] && [ -n "$DEVTO_API_KEY" ]; then
+          if [ "${{ github.event.inputs.publish_devto }}" != "false" ] && [ -n "$DEVTO_API_KEY" ]; then
             ARGS="$ARGS --publish-devto"
           fi
           python pipeline.py $ARGS
 
-      - name: Check draft quality
+      - name: Check draft quality (humanize-writing linter)
         run: |
           LATEST_DRAFT=$(ls -td drafts/* | head -n 1)
           python style_check.py "$LATEST_DRAFT/article_devto_blog.md" "$LATEST_DRAFT/hashnode_ready.md" "$LATEST_DRAFT/reddit_post.md" "$LATEST_DRAFT/linkedin_x_post.md"
 
-      - name: Upload drafts as workflow artifact (not committed publicly)
+      - name: Upload drafts as workflow artifact (never committed publicly)
         uses: actions/upload-artifact@v4
         with:
           name: weekly-drafts

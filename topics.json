@@ -17,7 +17,13 @@
       "enrichContacts": true,
       "addReviews": false,
       "max_results": 40
-    }
+    },
+    "variants": [
+      {"slug": "google-lsa-plumbers-san-jose", "niche_label": "San Jose plumbers running Google Local Services Ads", "run_input_override": {"search_terms": ["plumber"], "location": ["San Jose, CA"]}},
+      {"slug": "google-lsa-hvac-austin", "niche_label": "Austin HVAC contractors running Google Local Services Ads", "run_input_override": {"search_terms": ["hvac"], "location": ["Austin, TX"]}},
+      {"slug": "google-lsa-roofers-miami", "niche_label": "Miami roofers running Google Local Services Ads", "run_input_override": {"search_terms": ["roofer"], "location": ["Miami, FL"]}},
+      {"slug": "google-lsa-electricians-denver", "niche_label": "Denver electricians running Google Local Services Ads", "run_input_override": {"search_terms": ["electrician"], "location": ["Denver, CO"]}}
+    ]
   },
   {
     "slug": "thumbtack-junk-removal-contractors",
@@ -36,7 +42,13 @@
       "enrichContacts": true,
       "addReviews": false,
       "max_results": 35
-    }
+    },
+    "variants": [
+      {"slug": "thumbtack-junk-removal-contractors", "niche_label": "San Jose junk removal pros on Thumbtack", "run_input_override": {"search_terms": ["junk removal"], "location": ["San Jose, CA"]}},
+      {"slug": "thumbtack-house-cleaners-dallas", "niche_label": "Dallas house cleaning pros on Thumbtack", "run_input_override": {"search_terms": ["house cleaning"], "location": ["Dallas, TX"]}},
+      {"slug": "thumbtack-landscapers-phoenix", "niche_label": "Phoenix landscaping contractors on Thumbtack", "run_input_override": {"search_terms": ["landscaping"], "location": ["Phoenix, AZ"]}},
+      {"slug": "thumbtack-movers-chicago", "niche_label": "Chicago moving companies on Thumbtack", "run_input_override": {"search_terms": ["moving"], "location": ["Chicago, IL"]}}
+    ]
   },
   {
     "slug": "yelp-advertisers-miami-roofers",
@@ -54,18 +66,23 @@
       "includeSponsored": true,
       "includeResponseTime": true,
       "max_results": 35
-    }
+    },
+    "variants": [
+      {"slug": "yelp-advertisers-miami-roofers", "niche_label": "Miami roofers paying for Yelp Ads", "run_input_override": {"search_terms": ["roofing"], "location": ["Miami, FL"]}},
+      {"slug": "yelp-advertisers-austin-dentists", "niche_label": "Austin dental clinics on Yelp", "run_input_override": {"search_terms": ["dentist"], "location": ["Austin, TX"]}},
+      {"slug": "yelp-advertisers-seattle-hvac", "niche_label": "Seattle HVAC contractors on Yelp", "run_input_override": {"search_terms": ["hvac"], "location": ["Seattle, WA"]}}
+    ]
   },
   {
     "slug": "website-ad-pixels-live-chat-audit",
     "actor_id": "devil_port369-owner/website-contact-tech-enricher",
     "actor_name": "Website Email Scraper & Tech Stack Enricher",
     "actor_url": "https://apify.com/devil_port369-owner/website-contact-tech-enricher",
-    "github_repo": "https://github.com/mk1995/ecommerce-seo-maps-ai-scrapers-cli",
+    "github_repo": "https://github.com/mk1995/website-email-ad-pixel-tech-stack-enricher-cli",
     "target_query": "how to detect Meta Pixel Google Ads and missing live chat on B2B websites",
     "subreddits": ["r/gohighlevel", "r/coldemail", "r/n8n"],
     "devto_tags": ["webscraping", "seo", "automation", "python"],
-    "niche_label": "local plumbing websites audited for ad pixels and live chat",
+    "niche_label": "local service websites audited for ad pixels and live chat",
     "run_input": {
       "urls": ["https://ejplumbing.com/", "https://www.almadenvalleyplumbing.com/"],
       "maxSubpages": 2,
@@ -85,7 +102,11 @@
     "run_input": {
       "url": "https://dubai.dubizzle.com/en/property-for-sale/residential/apartmentflat/",
       "max_result": 50
-    }
+    },
+    "variants": [
+      {"slug": "dubizzle-dubai-apartments-aed-sqft", "niche_label": "Dubai residential apartments for sale on Dubizzle UAE", "run_input_override": {"url": "https://dubai.dubizzle.com/en/property-for-sale/residential/apartmentflat/"}},
+      {"slug": "dubizzle-dubai-villas-aed-sqft", "niche_label": "Dubai residential villas for sale on Dubizzle UAE", "run_input_override": {"url": "https://dubai.dubizzle.com/en/property-for-sale/residential/villahouse/"}}
+    ]
   },
   {
     "slug": "realtor-austin-agent-leads-benchmark",
@@ -101,6 +122,11 @@
       "locations": ["Austin, TX"],
       "maxItems": 35,
       "enrichProfiles": true
-    }
+    },
+    "variants": [
+      {"slug": "realtor-austin-agent-leads-benchmark", "niche_label": "Austin TX real estate agents on Realtor.com", "run_input_override": {"locations": ["Austin, TX"]}},
+      {"slug": "realtor-miami-agent-leads-benchmark", "niche_label": "Miami FL real estate agents on Realtor.com", "run_input_override": {"locations": ["Miami, FL"]}},
+      {"slug": "realtor-phoenix-agent-leads-benchmark", "niche_label": "Phoenix AZ real estate agents on Realtor.com", "run_input_override": {"locations": ["Phoenix, AZ"]}}
+    ]
   }
 ]
