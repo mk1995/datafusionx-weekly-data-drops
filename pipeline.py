@@ -55,8 +55,14 @@ def run_apify_actor(actor_id: str, run_input: dict, token: str) -> List[dict]:
     client = ApifyClient(token)
     print(f"Running Apify Actor {actor_id}...")
     run = client.actor(actor_id).call(run_input=run_input)
-    dataset_id = run["defaultDatasetId"]
-    items = list(client.dataset(dataset_id).iterate_items())
+    if isinstance(run, dict):
+        dataset_id = run["defaultDatasetId"]
+    else:
+        dataset_id = getattr(run, "default_dataset_id", None) or getattr(run, "defaultDatasetId", None)
+    if not dataset_id:
+        raise RuntimeError(f"Could not read default dataset ID from Apify run response: {type(run)}")
+    raw_items = list(client.dataset(dataset_id).iterate_items())
+    items = [it.model_dump() if hasattr(it, "model_dump") else dict(it) for it in raw_items]
     print(f"Fetched {len(items)} live items from dataset {dataset_id}.")
     return items
 
