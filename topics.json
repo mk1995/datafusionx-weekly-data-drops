@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "google-lsa-plumbers-san-jose",
+    "actor_id": "devil_port369-owner/google-local-services-ads-scraper",
+    "actor_name": "Google Local Services Ads Scraper",
+    "actor_url": "https://apify.com/devil_port369-owner/google-local-services-ads-scraper",
+    "github_repo": "https://github.com/mk1995/local-services-ads-thumbtack-lead-scraper-cli",
+    "target_query": "how to scrape Google Local Services Ads leads and response times",
+    "subreddits": ["r/gohighlevel", "r/leadgeneration", "r/coldemail"],
+    "devto_tags": ["webscraping", "leadgeneration", "python", "automation"],
+    "niche_label": "San Jose plumbers running Google Local Services Ads",
+    "run_input": {
+      "search_terms": ["plumber"],
+      "location": ["San Jose, CA"],
+      "includeProfileDetails": true,
+      "expandNearbyAreas": true,
+      "enrichContacts": true,
+      "addReviews": false,
+      "max_results": 40
+    }
+  },
+  {
+    "slug": "thumbtack-junk-removal-contractors",
+    "actor_id": "devil_port369-owner/thumbtack-lead-scraper",
+    "actor_name": "Thumbtack Scraper",
+    "actor_url": "https://apify.com/devil_port369-owner/thumbtack-lead-scraper",
+    "github_repo": "https://github.com/mk1995/local-services-ads-thumbtack-lead-scraper-cli",
+    "target_query": "how to scrape Thumbtack pros phones emails and response times",
+    "subreddits": ["r/gohighlevel", "r/leadgeneration", "r/coldemail"],
+    "devto_tags": ["webscraping", "leadgeneration", "python", "apify"],
+    "niche_label": "San Jose junk removal pros on Thumbtack",
+    "run_input": {
+      "search_terms": ["junk removal"],
+      "location": ["San Jose, CA"],
+      "includeProfileDetails": true,
+      "enrichContacts": true,
+      "addReviews": false,
+      "max_results": 35
+    }
+  },
+  {
+    "slug": "yelp-advertisers-miami-roofers",
+    "actor_id": "devil_port369-owner/yelp",
+    "actor_name": "Yelp Scraper",
+    "actor_url": "https://apify.com/devil_port369-owner/yelp",
+    "github_repo": "https://github.com/mk1995/yelp-advertisers-response-time-lead-finder",
+    "target_query": "how to find slow-responding Yelp advertisers for agency outreach",
+    "subreddits": ["r/gohighlevel", "r/coldemail", "r/leadgeneration"],
+    "devto_tags": ["webscraping", "marketing", "python", "automation"],
+    "niche_label": "Miami roofers paying for Yelp Ads",
+    "run_input": {
+      "search_terms": ["roofing"],
+      "location": ["Miami, FL"],
+      "includeSponsored": true,
+      "includeResponseTime": true,
+      "max_results": 35
+    }
+  },
+  {
+    "slug": "website-ad-pixels-live-chat-audit",
+    "actor_id": "devil_port369-owner/website-contact-tech-enricher",
+    "actor_name": "Website Email Scraper & Tech Stack Enricher",
+    "actor_url": "https://apify.com/devil_port369-owner/website-contact-tech-enricher",
+    "github_repo": "https://github.com/mk1995/ecommerce-seo-maps-ai-scrapers-cli",
+    "target_query": "how to detect Meta Pixel Google Ads and missing live chat on B2B websites",
+    "subreddits": ["r/gohighlevel", "r/coldemail", "r/n8n"],
+    "devto_tags": ["webscraping", "seo", "automation", "python"],
+    "niche_label": "local plumbing websites audited for ad pixels and live chat",
+    "run_input": {
+      "urls": ["https://ejplumbing.com/", "https://www.almadenvalleyplumbing.com/"],
+      "maxSubpages": 2,
+      "checkMxRecords": true
+    }
+  },
+  {
+    "slug": "dubizzle-dubai-apartments-aed-sqft",
+    "actor_id": "devil_port369-owner/dubizzle-property",
+    "actor_name": "Dubizzle Scraper",
+    "actor_url": "https://apify.com/devil_port369-owner/dubizzle-property",
+    "github_repo": "https://github.com/mk1995/dubai-uae-dubizzle-property-scraper-cli",
+    "target_query": "how to scrape Dubai property prices per sqft from Dubizzle UAE",
+    "subreddits": ["r/dubai", "r/realestateinvesting", "r/webscraping"],
+    "devto_tags": ["webscraping", "realestate", "python", "data"],
+    "niche_label": "Dubai residential apartments for sale on Dubizzle UAE",
+    "run_input": {
+      "url": "https://dubai.dubizzle.com/en/property-for-sale/residential/apartmentflat/",
+      "max_result": 50
+    }
+  },
+  {
+    "slug": "realtor-austin-agent-leads-benchmark",
+    "actor_id": "devil_port369-owner/realtor-agent-leads-scraper",
+    "actor_name": "Realtor Agent Scraper",
+    "actor_url": "https://apify.com/devil_port369-owner/realtor-agent-leads-scraper",
+    "github_repo": "https://github.com/mk1995/us-real-estate-zillow-realtor-leads-cli",
+    "target_query": "how to export US real estate agent emails and phone numbers by ZIP code",
+    "subreddits": ["r/realestateinvesting", "r/leadgeneration", "r/coldemail"],
+    "devto_tags": ["realestate", "leadgeneration", "python", "webscraping"],
+    "niche_label": "Austin TX real estate agents on Realtor.com",
+    "run_input": {
+      "locations": ["Austin, TX"],
+      "maxItems": 35,
+      "enrichProfiles": true
+    }
+  }
+]

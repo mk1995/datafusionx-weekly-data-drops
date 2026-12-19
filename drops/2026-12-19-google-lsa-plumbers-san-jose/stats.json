@@ -1,0 +1,98 @@
+{
+  "actor_slug": "devil_port369-owner/google-local-services-ads-scraper",
+  "total_records": 50,
+  "with_email": 28,
+  "with_email_pct": 56.0,
+  "with_phone": 50,
+  "with_phone_pct": 100.0,
+  "with_website": 49,
+  "with_website_pct": 98.0,
+  "response_time_measured": 26,
+  "median_response_minutes": 5.0,
+  "max_response_minutes": 1440.0,
+  "slow_30m_plus_count": 10,
+  "slow_30m_plus_pct": 38.5,
+  "slow_60m_plus_count": 7,
+  "slow_60m_plus_pct": 26.9,
+  "median_rating": 4.9,
+  "avg_rating": 4.88,
+  "median_review_count": 128,
+  "paid_ads_count": 50,
+  "paid_ads_pct": 100.0,
+  "google_verified_count": 50,
+  "google_verified_pct": 100.0,
+  "missing_live_chat_count": 48,
+  "missing_live_chat_pct": 96.0,
+  "top_ad_pixels": [
+    [
+      "Google Tag Manager",
+      24
+    ],
+    [
+      "Google Analytics 4",
+      14
+    ],
+    [
+      "Meta Pixel",
+      10
+    ],
+    [
+      "Google Ads",
+      9
+    ],
+    [
+      "Microsoft Ads",
+      2
+    ]
+  ],
+  "top_crm_tools": [
+    [
+      "WordPress",
+      20
+    ],
+    [
+      "ServiceTitan",
+      8
+    ],
+    [
+      "Housecall Pro",
+      4
+    ],
+    [
+      "HubSpot",
+      2
+    ],
+    [
+      "Webflow",
+      2
+    ]
+  ],
+  "top_cities": [
+    [
+      "San Jose",
+      20
+    ],
+    [
+      "Saratoga",
+      8
+    ],
+    [
+      "Campbell",
+      6
+    ],
+    [
+      "Palo Alto",
+      6
+    ],
+    [
+      "Morgan Hill",
+      5
+    ]
+  ],
+  "top_categories": [
+    [
+      "Plumbing",
+      50
+    ]
+  ]
+}

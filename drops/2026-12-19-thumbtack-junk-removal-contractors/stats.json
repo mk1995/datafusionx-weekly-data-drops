@@ -1,0 +1,68 @@
+{
+  "actor_slug": "devil_port369-owner/thumbtack-lead-scraper",
+  "total_records": 30,
+  "with_email": 8,
+  "with_email_pct": 26.7,
+  "with_phone": 17,
+  "with_phone_pct": 56.7,
+  "with_website": 15,
+  "with_website_pct": 50.0,
+  "response_time_measured": 7,
+  "median_response_minutes": 120.0,
+  "max_response_minutes": 1440.0,
+  "slow_30m_plus_count": 5,
+  "slow_30m_plus_pct": 71.4,
+  "slow_60m_plus_count": 4,
+  "slow_60m_plus_pct": 57.1,
+  "median_rating": 5.0,
+  "avg_rating": 4.9,
+  "median_review_count": 81,
+  "top_pros_count": 25,
+  "top_pros_pct": 83.3,
+  "top_cities": [
+    [
+      "San Jose",
+      13
+    ],
+    [
+      "San Mateo",
+      2
+    ],
+    [
+      "Redwood City",
+      2
+    ],
+    [
+      "Oakland",
+      2
+    ],
+    [
+      "Hayward",
+      2
+    ]
+  ],
+  "top_categories": [
+    [
+      "Junk Removal",
+      16
+    ],
+    [
+      "Basement Cleaning Services",
+      2
+    ],
+    [
+      "Demolition Contractors",
+      2
+    ],
+    [
+      "Dumpster Rentals",
+      1
+    ],
+    [
+      "Handyman",
+      1
+    ]
+  ],
+  "median_hires": 103,
+  "max_hires": 1213
+}
