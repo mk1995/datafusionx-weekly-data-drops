@@ -1,0 +1,35 @@
+{
+  "actor_slug": "devil_port369-owner/realtor-agent-leads-scraper",
+  "total_records": 35,
+  "with_email": 0,
+  "with_email_pct": 0.0,
+  "with_phone": 35,
+  "with_phone_pct": 100.0,
+  "with_website": 0,
+  "with_website_pct": 0.0,
+  "median_rating": 5.0,
+  "avg_rating": 4.99,
+  "median_review_count": 25,
+  "top_cities": [
+    [
+      "Austin",
+      12
+    ],
+    [
+      "AUSTIN",
+      11
+    ],
+    [
+      "Houston",
+      2
+    ],
+    [
+      "HELOTES",
+      1
+    ],
+    [
+      "BUDA",
+      1
+    ]
+  ]
+}
