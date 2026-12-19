@@ -72,22 +72,37 @@ def call_llm(prompt: str) -> Optional[str]:
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
 
     if gemini_key:
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-        payload = {
-            "system_instruction": {"parts": [{"text": HUMANIZE_SYSTEM_PROMPT}]},
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.55},
-        }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        override = os.environ.get("GEMINI_MODEL", "").strip()
+        candidates = [override] if override else []
+        for m in ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"]:
+            if m not in candidates:
+                candidates.append(m)
+        for model in candidates:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+            payload = {
+                "system_instruction": {"parts": [{"text": HUMANIZE_SYSTEM_PROMPT}]},
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=90) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                txt = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if txt:
+                    print(f"LLM generated via {model}.")
+                    return txt
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="replace")[:180]
+                print(f"Gemini {model} HTTP {e.code}: {err_body}")
+                continue
+            except Exception as e:
+                print(f"Gemini {model} error: {e}")
+                continue
 
     if openai_key:
         model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
@@ -109,9 +124,12 @@ def call_llm(prompt: str) -> Optional[str]:
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["choices"][0]["message"]["content"].strip()
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data["choices"][0]["message"]["content"].strip()
+        except Exception as e:
+            print(f"OpenAI {model} error: {e}")
 
     return None
 
