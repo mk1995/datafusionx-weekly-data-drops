@@ -1,0 +1,36 @@
+{
+  "actor_slug": "devil_port369-owner/website-contact-tech-enricher",
+  "total_records": 2,
+  "with_email": 2,
+  "with_email_pct": 100.0,
+  "with_phone": 2,
+  "with_phone_pct": 100.0,
+  "with_website": 2,
+  "with_website_pct": 100.0,
+  "running_ads_count": 1,
+  "running_ads_pct": 50.0,
+  "missing_live_chat_count": 2,
+  "missing_live_chat_pct": 100.0,
+  "missing_online_booking_count": 1,
+  "missing_online_booking_pct": 50.0,
+  "top_ad_pixels": [
+    [
+      "Google Analytics 4",
+      2
+    ],
+    [
+      "Meta Pixel",
+      1
+    ],
+    [
+      "Google Tag Manager",
+      1
+    ]
+  ],
+  "top_crm_tools": [
+    [
+      "Housecall Pro",
+      1
+    ]
+  ]
+}
