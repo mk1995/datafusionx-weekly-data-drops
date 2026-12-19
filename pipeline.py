@@ -475,7 +475,10 @@ def publish_devto(article_md: str) -> Optional[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Weekly Live Data Drop SEO/AEO Automation Pipeline")
     parser.add_argument("--topics", default=os.path.join(os.path.dirname(__file__), "topics.json"))
-    parser.add_argument("--topic-index", type=int, default=None, help="Specific topic index (default: rotates by ISO week)")
+    parser.add_argument("--topic-index", type=int, default=None, help="Specific topic index from topics.json (default: smart auto-rotation)")
+    parser.add_argument("--actor-id", default=None, help="Override with ANY Apify Actor ID (e.g. devil_port369-owner/walmart-scraper)")
+    parser.add_argument("--run-input-json", default=None, help="Custom JSON string for Actor run_input (overrides topic default)")
+    parser.add_argument("--niche-label", default=None, help="Optional custom niche/scenario label for the article")
     parser.add_argument("--local-dataset", default=None, help="Use a local Apify dataset folder instead of running a cloud Actor")
     parser.add_argument("--out-root", default=os.path.join(os.path.dirname(__file__), "drops"))
     parser.add_argument("--drafts-root", default=os.path.join(os.path.dirname(__file__), "drafts"))
@@ -499,12 +502,53 @@ def main() -> int:
     topic = dict(topics[idx])
     topic["run_input"] = dict(topic["run_input"])
     variants = topic.get("variants") or []
-    if variants and args.topic_index is None:
+    if variants and args.topic_index is None and not args.actor_id:
         v = variants[variant_cycle % len(variants)]
         topic["slug"] = v.get("slug", topic["slug"])
         topic["niche_label"] = v.get("niche_label", topic["niche_label"])
         if v.get("run_input_override"):
             topic["run_input"].update(v["run_input_override"])
+
+    # Optional on-demand Actor & custom JSON input override (works for ANY of your 50+ Apify Actors!)
+    if args.actor_id:
+        aid = args.actor_id.strip()
+        if "/" not in aid:
+            aid = f"devil_port369-owner/{aid}"
+        matched = next((t for t in topics if t["actor_id"].lower() == aid.lower()), None)
+        if matched:
+            topic = dict(matched)
+            topic["run_input"] = dict(matched["run_input"])
+        else:
+            slug_part = aid.split("/")[-1]
+            pretty_name = slug_part.replace("-", " ").title()
+            topic = {
+                "slug": slug_part,
+                "actor_id": aid,
+                "actor_name": pretty_name,
+                "actor_url": f"https://apify.com/{aid}",
+                "github_repo": "https://github.com/mk1995",
+                "target_query": f"how to scrape data with {pretty_name}",
+                "subreddits": ["r/webscraping", "r/leadgeneration", "r/n8n"],
+                "devto_tags": ["webscraping", "python", "automation", "apify"],
+                "niche_label": f"live records extracted with {pretty_name}",
+                "persona": "developers, analysts, and automation engineers",
+                "story_angle": f"Real-world extraction benchmark and field-coverage audit using {pretty_name}",
+                "run_input": {},
+            }
+
+    if args.run_input_json and args.run_input_json.strip():
+        custom_inp = json.loads(args.run_input_json)
+        if not isinstance(custom_inp, dict):
+            raise ValueError("--run-input-json must be a JSON object")
+        topic["run_input"] = custom_inp
+
+    if args.niche_label and args.niche_label.strip():
+        topic["niche_label"] = args.niche_label.strip()
+        safe_slug = "".join(ch if ch.isalnum() else "-" for ch in args.niche_label.lower()).strip("-")
+        while "--" in safe_slug:
+            safe_slug = safe_slug.replace("--", "-")
+        topic["slug"] = safe_slug[:48] or topic["slug"]
+
     print(f"Selected topic [{idx}] (slot {slot}): {topic['slug']} ({topic['actor_id']})")
 
     if args.local_dataset:
