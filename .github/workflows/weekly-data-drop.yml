@@ -7,11 +7,23 @@ on:
   workflow_dispatch:
     inputs:
       topic_index:
-        description: "Optional topic index 0-5 from topics.json (leave blank for smart auto-rotation)"
+        description: "Optional topic index 0-5 from topics.json (leave blank for auto-rotation)"
+        required: false
+        default: ""
+      actor_id:
+        description: "Optional ANY Apify Actor ID (e.g. devil_port369-owner/walmart-scraper)"
+        required: false
+        default: ""
+      niche_label:
+        description: "Optional custom niche label (e.g. Dallas roofers running Google LSA)"
+        required: false
+        default: ""
+      run_input_json:
+        description: "Optional custom JSON string for Actor run_input"
         required: false
         default: ""
       publish_devto:
-        description: "Send article to Dev.to API (uses DEVTO_PUBLISH repo variable for draft vs live)"
+        description: "Send article to Dev.to API (uses DEVTO_PUBLISH variable: false=Draft, true=Live)"
         type: boolean
         default: true
 
@@ -39,18 +51,29 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
-          DEVTO_PUBLISH: ${{ vars.DEVTO_PUBLISH || 'true' }}
+          DEVTO_PUBLISH: ${{ vars.DEVTO_PUBLISH || 'false' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INPUT_TOPIC_INDEX: ${{ github.event.inputs.topic_index }}
+          INPUT_ACTOR_ID: ${{ github.event.inputs.actor_id }}
+          INPUT_NICHE_LABEL: ${{ github.event.inputs.niche_label }}
+          INPUT_RUN_JSON: ${{ github.event.inputs.run_input_json }}
         run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.topic_index }}" ]; then
-            ARGS="$ARGS --topic-index ${{ github.event.inputs.topic_index }}"
-          fi
-          if [ "${{ github.event.inputs.publish_devto }}" != "false" ] && [ -n "$DEVTO_API_KEY" ]; then
-            ARGS="$ARGS --publish-devto"
-          fi
-          python pipeline.py $ARGS
+          python - <<'PY'
+          import os, subprocess, sys
+          cmd = [sys.executable, "pipeline.py"]
+          if os.environ.get("INPUT_TOPIC_INDEX"):
+              cmd += ["--topic-index", os.environ["INPUT_TOPIC_INDEX"]]
+          if os.environ.get("INPUT_ACTOR_ID"):
+              cmd += ["--actor-id", os.environ["INPUT_ACTOR_ID"]]
+          if os.environ.get("INPUT_NICHE_LABEL"):
+              cmd += ["--niche-label", os.environ["INPUT_NICHE_LABEL"]]
+          if os.environ.get("INPUT_RUN_JSON"):
+              cmd += ["--run-input-json", os.environ["INPUT_RUN_JSON"]]
+          if os.environ.get("DEVTO_API_KEY") and "${{ github.event.inputs.publish_devto }}" != "false":
+              cmd += ["--publish-devto"]
+          raise SystemExit(subprocess.call(cmd))
+          PY
 
       - name: Check draft quality (humanize-writing linter)
         run: |
