@@ -52,7 +52,7 @@ jobs:
       - name: Check draft quality
         run: |
           LATEST_DRAFT=$(ls -td drafts/* | head -n 1)
-          python style_check.py "$LATEST_DRAFT/article_devto_blog.md" "$LATEST_DRAFT/reddit_post.md" "$LATEST_DRAFT/linkedin_x_post.md"
+          python style_check.py "$LATEST_DRAFT/article_devto_blog.md" "$LATEST_DRAFT/hashnode_ready.md" "$LATEST_DRAFT/reddit_post.md" "$LATEST_DRAFT/linkedin_x_post.md"
 
       - name: Upload drafts as workflow artifact (not committed publicly)
         uses: actions/upload-artifact@v4

@@ -27,6 +27,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional
 
+from cover_gen import generate_cover_image
 from style_check import HUMANIZE_SYSTEM_PROMPT, lint_text
 from stats_engine import compute_dataset_stats, export_sample_csv
 
@@ -265,6 +266,87 @@ The companion Python CLI is open source at [{gh_repo}]({gh_repo}), and you can r
 """
 
     csv_gh_url = f"https://github.com/mk1995/datafusionx-weekly-data-drops/blob/main/drops/{today}-{topic['slug']}/sample_25_rows.csv"
+    actor_slug_only = actor_id.split("/")[-1]
+    contact_url = f"https://mk1995.github.io/contact/?source=hashnode&actor={actor_slug_only}"
+    seo_title = f"{actor_name}: {n} {niche} Dataset Benchmark"
+    if len(seo_title) > 60:
+        seo_title = f"{actor_name} Benchmark ({n} Real Records)"[:60]
+    seo_desc = f"Real {n}-record dataset benchmark ({headline_stat}), exact JSON columns, Python extraction code, Apify MCP setup, and free 25-row sample CSV."[:156]
+    hn_tags = ", ".join(topic["devto_tags"][:4] + (["data-engineering"] if "data-engineering" not in topic["devto_tags"] else []))
+    hn_slug = f"{topic['slug']}-dataset-benchmark-{today}"
+    hn_subtitle = f"Exact field coverage, response-time splits, runnable Python code, and a free 25-row CSV from {n} live records."
+
+    hashnode_md = f"""# Hashnode Ready-to-Paste Package
+
+> Copy each metadata box into Hashnode's right-hand Publish Settings panel, then paste everything below `--- PASTE BODY BELOW INTO HASHNODE EDITOR ---` directly into the article body.
+
+## 1. Hashnode Publish Settings (copy-paste fields)
+
+- **Title:** We pulled {n} {niche}: {headline_stat}
+- **Subtitle:** {hn_subtitle}
+- **Slug:** `{hn_slug}`
+- **Tags (pick up to 5):** `{hn_tags}`
+- **Canonical URL (Are you republishing?):** `{actor_url}`
+- **SEO Title (max 60 chars):** {seo_title}
+- **SEO Description (max 156 chars):** {seo_desc}
+- **Cover / OG Image (upload file):** `cover_1200x630.png` (or `cover_1200x630.svg` in this same folder; instant HTTPS fallback: `https://manojkarki2020.com.np/og-image.jpg`)
+
+--- PASTE BODY BELOW INTO HASHNODE EDITOR ---
+
+Cold outreach lists usually stop at a business name and phone number. Without extra signals, you cannot separate companies actively paying for leads from dormant directory listings.
+
+On {today}, we ran a fresh extraction of **{n} {niche}** with [{actor_name}]({actor_url}) and checked what actually came back in the raw JSON.
+
+## Dataset findings ({n} records)
+
+{metrics_md}
+
+One practical caveat from this run: not every listing exposes a direct website or public email on the directory card. Enabling website contact enrichment recovers a solid share from subpages, while phone-only listings still work well for SMS or call-first workflows.
+
+## Reproducing the pull in Python
+
+Install `apify-client`, export `APIFY_TOKEN`, and run this exact input against `{actor_id}`:
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_TOKEN")
+run = client.actor("{actor_id}").call(
+    run_input={run_input_pretty}
+)
+
+items = list(client.dataset(run["defaultDatasetId"]).iterate_items())
+print(f"Pulled {{len(items)}} records")
+```
+
+Every run exports cleanly to JSON, CSV, or Excel with flat fields including {cols_inline}.
+
+## Connecting to n8n, Clay, or AI agents via MCP
+
+You can call the hosted endpoint directly from n8n or Clay (`https://api.apify.com/v2/acts/{actor_id.replace('/', '~')}/run-sync-get-dataset-items`), or attach `{actor_id}` to Claude Desktop or Cursor through Apify's MCP server:
+
+```json
+{{
+  "mcpServers": {{
+    "apify": {{
+      "url": "https://mcp.apify.com/?tools={actor_id}"
+    }}
+  }}
+}}
+```
+
+## FAQ: {target_q}
+
+### Which signals separate high-intent prospects in this dataset?
+Active ad placements, verified badges, slow quote response times (30+ minutes), and missing site widgets (live chat or online booking) point straight to businesses with active spend and immediate conversion leaks.
+
+### Where can I download the 25-row sample CSV and Python CLI?
+- **25-row sample CSV:** [sample_25_rows.csv on GitHub]({csv_gh_url})
+- **Open-source Python CLI:** [{gh_repo}]({gh_repo})
+- **Hosted Apify Actor:** [{actor_name}]({actor_url})
+- **Email list hygiene:** Verify extracted addresses first with [Bulk Email Verifier](https://apify.com/devil_port369-owner/email-verifier) ($0.95/1K on Gold) to keep bounce rates low.
+- **Custom scraper or workflow request:** [Send specs directly]({contact_url})
+"""
 
     reddit = f"""# Reddit draft (Suggested subreddits: {', '.join(topic['subreddits'])})
 
@@ -328,6 +410,7 @@ Hosted Actor on Apify (JSON/CSV/MCP ready): {actor_url}
 
     return {
         "article_devto_blog.md": article.strip() + "\n",
+        "hashnode_ready.md": hashnode_md.strip() + "\n",
         "reddit_post.md": reddit.strip() + "\n",
         "linkedin_x_post.md": linkedin_x.strip() + "\n",
     }
@@ -407,8 +490,14 @@ def main() -> int:
     print(f"Exported 25-row sample CSV ({len(sample_cols)} columns) -> {csv_path}")
 
     fallback = build_deterministic_assets(topic, stats, sample_cols, today)
+    cover_title = fallback["article_devto_blog.md"].splitlines()[1].replace('title: "', '').rstrip('"')
+    cover_sub = f"{topic['actor_name']} · {today} · Free 25-row CSV on GitHub"
+    cover_path = generate_cover_image(draft_dir, cover_title, cover_sub, topic["actor_id"], stats)
+    print(f"Generated OG/cover image -> {cover_path}")
+
     stats_json = json.dumps(stats, indent=2)
 
+    hn_header = fallback["hashnode_ready.md"].split("--- PASTE BODY BELOW INTO HASHNODE EDITOR ---", 1)[0]
     prompts = {
         "article_devto_blog.md": (
             f"Write a technical SEO + AEO field-notes article in Markdown (keep the exact YAML frontmatter from the template below) "
@@ -420,6 +509,15 @@ def main() -> int:
             f"Include: a clear H2 with the real numbers, 1 honest caveat from the data, a runnable Python snippet calling `{topic['actor_id']}`, "
             f"an Apify MCP JSON snippet, and 2 short FAQ H3 answers.\n\n"
             f"Use this exact frontmatter at top:\n" + fallback["article_devto_blog.md"].split("\n\n", 1)[0]
+        ),
+        "hashnode_ready.md": (
+            f"Keep the EXACT Hashnode Publish Settings header block below verbatim, followed by `--- PASTE BODY BELOW INTO HASHNODE EDITOR ---`, "
+            f"then write a fresh, natural human technical guide analyzing {stats['total_records']} {topic['niche_label']} on {today} "
+            f"(different phrasing from Dev.to, same verified numbers only).\n"
+            f"Include H2 findings, 1 honest caveat, runnable Python code calling `{topic['actor_id']}`, Apify MCP JSON, 2 FAQ H3s, and links to "
+            f"{topic['actor_url']} and {topic['github_repo']}.\n"
+            f"Verified real stats ONLY:\n{stats_json}\n\n"
+            f"EXACT HEADER BLOCK TO KEEP:\n{hn_header}--- PASTE BODY BELOW INTO HASHNODE EDITOR ---"
         ),
         "reddit_post.md": (
             f"Write a 2-part plain-spoken Reddit draft for {', '.join(topic['subreddits'])} sharing real findings from pulling "
