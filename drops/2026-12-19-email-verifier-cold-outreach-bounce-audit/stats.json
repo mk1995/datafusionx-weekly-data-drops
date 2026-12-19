@@ -8,8 +8,8 @@
   "with_website": 0,
   "with_website_pct": 0.0,
   "email_status_breakdown": {
-    "invalid": 3,
+    "valid": 4,
     "catch-all": 3,
-    "valid": 4
+    "invalid": 3
   }
 }
