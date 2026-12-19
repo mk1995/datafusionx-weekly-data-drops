@@ -1,0 +1,11 @@
+domain,email,email_status,format,mailbox_exchange,mailbox_status,mailbox_type,message
+mailinator.com,test@mailinator.com,invalid,valid,,invalid,temporary,"Email is identified as a disposable address, which is typically not suitable for long-term use."
+hubspot.com,sales@hubspot.com,catch-all,valid,,valid,professional,"Email is reachable, but it's a catch-all address, and the recipient's existence is uncertain."
+guerrillamail.com,noreply@guerrillamail.com,invalid,valid,,invalid,temporary,"Email is identified as a disposable address, which is typically not suitable for long-term use."
+natanplumbing.com,info@natanplumbing.com,catch-all,valid,SMTP.GOOGLE.com,valid,professional,"Email is reachable, but it's a catch-all address, and the recipient's existence is uncertain."
+cleardrainplumbing.com,contactus@cleardrainplumbing.com,valid,valid,mx.zoho.com,valid,professional,Email is valid and successfully reachable.
+apify.com,support@apify.com,valid,valid,aspmx.l.google.com,valid,professional,Email is valid and successfully reachable.
+invalid-domain-example.invalid,fake-user-99999@invalid-domain-example.invalid,invalid,valid,,invalid,professional,The domain name is not associated to an email server.
+stripe.com,info@stripe.com,catch-all,valid,,valid,professional,"Email is reachable, but it's a catch-all address, and the recipient's existence is uncertain."
+apify.com,hello@apify.com,valid,valid,aspmx.l.google.com,valid,professional,Email is valid and successfully reachable.
+gomezseweranddrain.com,services@gomezseweranddrain.com,valid,valid,aspmx.l.google.com,valid,professional,Email is valid and successfully reachable.

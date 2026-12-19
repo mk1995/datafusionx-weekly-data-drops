@@ -1,0 +1,15 @@
+{
+  "actor_slug": "devil_port369-owner/email-verifier",
+  "total_records": 10,
+  "with_email": 10,
+  "with_email_pct": 100.0,
+  "with_phone": 0,
+  "with_phone_pct": 0.0,
+  "with_website": 0,
+  "with_website_pct": 0.0,
+  "email_status_breakdown": {
+    "invalid": 3,
+    "catch-all": 3,
+    "valid": 4
+  }
+}
