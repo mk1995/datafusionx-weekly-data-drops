@@ -1,0 +1,90 @@
+{
+  "actor_slug": "devil_port369-owner/google-local-services-ads-scraper",
+  "total_records": 40,
+  "with_email": 20,
+  "with_email_pct": 50.0,
+  "with_phone": 40,
+  "with_phone_pct": 100.0,
+  "with_website": 35,
+  "with_website_pct": 87.5,
+  "response_time_measured": 21,
+  "median_response_minutes": 5.0,
+  "max_response_minutes": 1440.0,
+  "slow_30m_plus_count": 10,
+  "slow_30m_plus_pct": 47.6,
+  "slow_60m_plus_count": 8,
+  "slow_60m_plus_pct": 38.1,
+  "median_rating": 4.9,
+  "avg_rating": 4.85,
+  "median_review_count": 763,
+  "paid_ads_count": 40,
+  "paid_ads_pct": 100.0,
+  "google_verified_count": 40,
+  "google_verified_pct": 100.0,
+  "missing_live_chat_count": 36,
+  "missing_live_chat_pct": 90.0,
+  "top_ad_pixels": [
+    [
+      "Google Tag Manager",
+      22
+    ],
+    [
+      "Google Analytics 4",
+      9
+    ],
+    [
+      "Google Ads",
+      5
+    ],
+    [
+      "CallRail",
+      3
+    ],
+    [
+      "Meta Pixel",
+      3
+    ]
+  ],
+  "top_crm_tools": [
+    [
+      "WordPress",
+      19
+    ],
+    [
+      "ServiceTitan",
+      11
+    ],
+    [
+      "Housecall Pro",
+      5
+    ],
+    [
+      "Birdeye",
+      1
+    ],
+    [
+      "Podium",
+      1
+    ]
+  ],
+  "top_cities": [
+    [
+      "Austin",
+      20
+    ],
+    [
+      "Holland",
+      16
+    ],
+    [
+      "Salado",
+      4
+    ]
+  ],
+  "top_categories": [
+    [
+      "Hvac",
+      40
+    ]
+  ]
+}
