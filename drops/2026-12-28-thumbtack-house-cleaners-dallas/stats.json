@@ -1,0 +1,68 @@
+{
+  "actor_slug": "devil_port369-owner/thumbtack-lead-scraper",
+  "total_records": 35,
+  "with_email": 11,
+  "with_email_pct": 31.4,
+  "with_phone": 20,
+  "with_phone_pct": 57.1,
+  "with_website": 23,
+  "with_website_pct": 65.7,
+  "response_time_measured": 9,
+  "median_response_minutes": 14.0,
+  "max_response_minutes": 693.6,
+  "slow_30m_plus_count": 3,
+  "slow_30m_plus_pct": 33.3,
+  "slow_60m_plus_count": 3,
+  "slow_60m_plus_pct": 33.3,
+  "median_rating": 4.8,
+  "avg_rating": 4.69,
+  "median_review_count": 76,
+  "top_pros_count": 22,
+  "top_pros_pct": 62.9,
+  "top_cities": [
+    [
+      "Dallas",
+      8
+    ],
+    [
+      "Fort Worth",
+      5
+    ],
+    [
+      "Carrollton",
+      3
+    ],
+    [
+      "Mckinney",
+      2
+    ],
+    [
+      "Plano",
+      2
+    ]
+  ],
+  "top_categories": [
+    [
+      "House Cleaning",
+      20
+    ],
+    [
+      "Commercial Cleaning",
+      6
+    ],
+    [
+      "Basement Cleaning Services",
+      5
+    ],
+    [
+      "Personal Organizers",
+      2
+    ],
+    [
+      "Appliance Install And Repair",
+      1
+    ]
+  ],
+  "median_hires": 85,
+  "max_hires": 1449
+}
