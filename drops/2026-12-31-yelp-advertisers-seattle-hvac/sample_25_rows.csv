@@ -1,0 +1,26 @@
+name,city,state,rating,review_count,response_time,response_time_minutes,is_advertiser,phone,website
+AR Heating and Cooling Solutions,Snohomish,WA,5,5,1 week,,True,(206) 535-0616,
+"Kings Heating, Air & Electric",Lynnwood,WA,3.9,111,30 minutes,30,True,(425) 275-5153,https://KingsHeating.com
+Better Air NW,Everett,WA,4.9,516,30 minutes,30,True,(206) 339-3215,https://www.betterairnw.com
+OND,Lynnwood,WA,5,9,20 minutes,20,True,(425) 350-1443,
+Pinehurst Duct & Chimney Cleaning,Seattle,WA,0,0,10 minutes,10,True,(206) 593-4241,
+East Hill Heating & Cooling,Kent,WA,4.4,54,,,True,(253) 854-4444,https://easthill.com
+Creative Construction,Covington,WA,5,19,,,True,(425) 426-2626,http://CreCon-NW.com
+Envirosmart Solution,Kent,WA,4.2,257,10 minutes,10,True,(206) 785-9824,https://envirosmartsolution.com
+Overlake Heating & Air Conditioning,Redmond,WA,4.8,219,10 minutes,10,False,(425) 885-1224,https://www.overlakeheating.com
+Go-Green Heating AC & Electric,Seattle,WA,4.5,74,2 hours,120,False,(206) 620-1600,http://www.go-greenheating.com
+Innovative Air Heating & Air Conditioning,Renton,WA,4.9,37,2 hours,120,False,(425) 473-0301,http://innovativeairwa.com
+Two Brothers Water Heater Repair,Seattle,WA,4.9,310,3 hours,180,False,(206) 519-5407,http://TwoBrothersWaterHeaterRepair.com
+Goat Heating  &  Cooling,Auburn,WA,4.8,87,1 day,1440,False,(206) 228-5206,http://callthegoatservice.com
+GREENTOP Heating,Kent,WA,4.6,216,20 minutes,20,False,(253) 754-5441,http://go.greentopheating.com
+Evergreen Home Heating and Energy,Seattle,WA,3.7,152,,,False,(206) 565-1455,http://www.evergreenhomeheatingandenergy.com
+Ben's Plumbing Heating & Air,Seattle,WA,4.9,74,,,False,(206) 202-2614,https://bens.plumbing
+Green Bear Heating And Air,Issaquah,WA,4.9,160,20 minutes,20,False,(206) 419-3774,https://www.greenbearheatingandair.com
+West Seattle Heating & Air,Seattle,WA,4.7,71,4 days,5760,False,(206) 795-4677,
+One Hour Heating & Air Conditioning,Seattle,WA,5,2,,,False,(425) 331-9210,https://www.onehourheatandair.com/central-seattle
+Black Lotus HVAC,Seattle,WA,5,2,,,False,(206) 200-9134,http://www.blacklotushvac.com
+Tip Top HVAC,Bellevue,WA,5,1,,,False,(425) 790-0500,https://tiptop-hvac.com
+Greenwood Heating and Home Services,Tukwila,WA,3.6,353,40 minutes,40,False,(206) 451-5816,https://www.greenwoodheating.com
+Fischer Heating and Air Conditioning,Seattle,WA,4,21,,,False,(206) 202-9499,https://fischerheating.com
+Seattle Plumbing Sewer & Heating,Seattle,WA,5,1,10 minutes,10,False,(206) 472-6824,https://www.seattlesewercompany.com
+Pnw Heating and Cooling,Seattle,WA,5,2,,,False,(253) 332-0755,

@@ -1,0 +1,44 @@
+{
+  "actor_slug": "devil_port369-owner/yelp",
+  "total_records": 35,
+  "with_email": 0,
+  "with_email_pct": 0.0,
+  "with_phone": 35,
+  "with_phone_pct": 100.0,
+  "with_website": 27,
+  "with_website_pct": 77.1,
+  "response_time_measured": 17,
+  "median_response_minutes": 20.0,
+  "max_response_minutes": 5760.0,
+  "slow_30m_plus_count": 8,
+  "slow_30m_plus_pct": 47.1,
+  "slow_60m_plus_count": 5,
+  "slow_60m_plus_pct": 29.4,
+  "median_rating": 4.8,
+  "avg_rating": 4.55,
+  "median_review_count": 37,
+  "active_advertisers_count": 8,
+  "active_advertisers_pct": 22.9,
+  "top_cities": [
+    [
+      "Seattle",
+      19
+    ],
+    [
+      "Kent",
+      3
+    ],
+    [
+      "Lynnwood",
+      2
+    ],
+    [
+      "Snohomish",
+      1
+    ],
+    [
+      "Everett",
+      1
+    ]
+  ]
+}
